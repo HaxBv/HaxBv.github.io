@@ -1,17 +1,19 @@
 import { Link } from 'react-router-dom';
 import { themeToCssVars } from '../../lib/theme';
+import { useLocale } from '../../lib/locale';
 import { ProjectBackdrop } from '../project/ProjectBackdrop';
 import { PixelSprite } from '../ui/PixelSprite';
 import { StatusBadge } from '../ui/StatusBadge';
 import styles from './ProjectCard.module.css';
 
-export function ProjectCard({ project, index }) {
+export function ProjectCard({ project, index, summary }) {
+  const { t } = useLocale();
   const projectVars = themeToCssVars(project.theme);
 
   return (
     <article className={styles.card}>
       <Link
-        aria-label={`Open the ${project.title} project page`}
+        aria-label={t('Open the {project} project page', { project: project.title })}
         className={styles.link}
         to={`/projects/${project.slug}`}
       >
@@ -23,7 +25,7 @@ export function ProjectCard({ project, index }) {
           <span aria-hidden="true" className={styles.sigil}>
             <PixelSprite variant={project.theme.motif} />
           </span>
-          <span className={styles.previewLabel}>ENVIRONMENT PREVIEW</span>
+          <span className={styles.previewLabel}>{t('ENVIRONMENT PREVIEW')}</span>
         </div>
 
         <div className={styles.body}>
@@ -35,10 +37,10 @@ export function ProjectCard({ project, index }) {
           </div>
 
           <h3 className={styles.title}>{project.title}</h3>
-          <p className={styles.note}>{project.tagline}</p>
+          <p className={styles.note}>{summary || project.tagline}</p>
 
           <span className={styles.cta}>
-            Open project <span aria-hidden="true">→</span>
+            {t('Open project')} <span aria-hidden="true">→</span>
           </span>
         </div>
       </Link>

@@ -338,6 +338,36 @@
   box-shadow: 0 0 10px var(--accent-secondary);
 }
 
+.controls,
+.language {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.controls { gap: 0.45rem; }
+
+.language {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.language button {
+  min-height: 32px;
+  padding: 0.25rem 0.35rem;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 0.48rem var(--font-pixel);
+  cursor: pointer;
+}
+
+.language button[aria-pressed='true'] {
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
 .menuButton {
   display: none;
   margin-left: auto;
@@ -368,6 +398,8 @@
 }
 
 @media (max-width: 900px) {
+  .inner { gap: 0.65rem; }
+  .brand { min-width: 0; gap: 0.45rem; }
   .desktopNav {
     display: none;
   }

@@ -12,10 +12,11 @@
   letter-spacing: 0.05em;
   line-height: 1.4;
   text-transform: uppercase;
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 .dot {
+  flex: none;
   width: 7px;
   height: 7px;
   background: var(--accent-secondary);

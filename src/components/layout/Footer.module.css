@@ -23,6 +23,7 @@
 }
 
 .mark {
+  flex: none;
   width: 24px;
   height: 24px;
   color: var(--accent);
@@ -54,6 +55,15 @@
   line-height: 1.5;
   text-transform: uppercase;
 }
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.links a { padding-block: 4px; }
+.links a:hover { color: var(--accent-secondary); }
 
 .topButton {
   border: 0;

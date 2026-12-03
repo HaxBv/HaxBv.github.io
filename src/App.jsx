@@ -12,36 +12,42 @@ import { ScrollManager } from './components/layout/ScrollManager';
 import { ProjectArtworkStage } from './components/project/ProjectArtwork';
 import { ProjectBackdrop } from './components/project/ProjectBackdrop';
 import { getProjectBySlug } from './data/projects';
-import { siteTheme } from './data/site';
+import { overworldTheme, siteTheme } from './data/site';
+import { LocaleProvider, useLocale } from './lib/locale';
 import { themeToCssVars } from './lib/theme';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { OverworldPage } from './pages/OverworldPage';
 import { ProjectPage } from './pages/ProjectPage';
 import styles from './App.module.css';
 
 const pageTitles = {
-  '/': 'Home',
+  '/': 'Interactive World',
+  '/portfolio': 'Portfolio',
   '/projects': 'Projects',
   '/skills': 'Skills',
   '/about': 'About',
+  '/experience': 'Experience',
   '/contact': 'Contact',
 };
 
-function getPageTitle(pathname, project) {
+function getPageTitle(pathname, project, t) {
   if (project) {
     return `${project.title} — HaxBv`;
   }
 
-  return `${pageTitles[pathname] || 'Not found'} — HaxBv`;
+  return `${t(pageTitles[pathname] || 'Not found')} — HaxBv`;
 }
 
 function AppShell() {
+  const { t } = useLocale();
   const location = useLocation();
   const projectMatch = matchPath({ path: '/projects/:slug', end: true }, location.pathname);
   const project = projectMatch ? getProjectBySlug(projectMatch.params.slug) : null;
-  const theme = project?.theme || siteTheme;
+  const isOverworld = location.pathname === '/';
+  const theme = project?.theme || (isOverworld ? overworldTheme : siteTheme);
   const themeVariables = useMemo(() => themeToCssVars(theme), [theme]);
-  const pageTitle = getPageTitle(location.pathname, project);
+  const pageTitle = getPageTitle(location.pathname, project, t);
 
   useEffect(() => {
     document.title = pageTitle;
@@ -65,19 +71,25 @@ function AppShell() {
       <ProjectArtworkStage project={project} />
 
       <a className={styles.skipLink} href="#main-content" onClick={handleSkipLink}>
-        Skip to content
+        {t('Skip to content')}
       </a>
 
       <Navbar project={project} />
       <ScrollManager />
 
-      <main className={styles.main} id="main-content" tabIndex={-1}>
+      <main
+        className={`${styles.main} ${isOverworld ? styles.mainWorld : ''}`}
+        id="main-content"
+        tabIndex={-1}
+      >
         <div className={styles.routeFrame} key={location.pathname}>
           <Routes location={location}>
-            <Route element={<HomePage />} path="/" />
+            <Route element={<OverworldPage />} path="/" />
+            <Route element={<HomePage />} path="/portfolio" />
             <Route element={<HomePage />} path="/projects" />
             <Route element={<HomePage />} path="/skills" />
             <Route element={<HomePage />} path="/about" />
+            <Route element={<HomePage />} path="/experience" />
             <Route element={<HomePage />} path="/contact" />
             <Route element={<ProjectPage />} path="/projects/:slug" />
             <Route element={<NotFoundPage />} path="*" />
@@ -85,7 +97,7 @@ function AppShell() {
         </div>
       </main>
 
-      <Footer />
+      {isOverworld ? null : <Footer />}
     </div>
   );
 }
@@ -93,7 +105,7 @@ function AppShell() {
 export default function App() {
   return (
     <HashRouter>
-      <AppShell />
+      <LocaleProvider><AppShell /></LocaleProvider>
     </HashRouter>
   );
 }

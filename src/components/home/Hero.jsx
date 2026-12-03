@@ -1,4 +1,5 @@
 import { site } from '../../data/site';
+import { useLocale } from '../../lib/locale';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelSprite } from '../ui/PixelSprite';
 import styles from './Hero.module.css';
@@ -97,57 +98,44 @@ function HeroConsole() {
 }
 
 export function Hero() {
+  const { t } = useLocale();
   return (
     <section aria-labelledby="hero-title" className={`${styles.hero} section`} id="home">
       <div className={`${styles.inner} container`}>
         <div className={styles.copy}>
-          <p className="eyebrow">Game Developer / Portfolio</p>
+          <p className="eyebrow">{t(site.role)}</p>
+          <p className={styles.name}>{site.name}</p>
+          <p className={styles.specialization}>{t(site.specialization)}</p>
 
           <h1 className={styles.title} id="hero-title">
-            Small worlds.
-            <span> Sharp mechanics.</span>
-            <br />
-            Big heart.
+            {t('From Imagination')}{' '}
+            <span>{t('to Interactive Worlds.')}</span>
           </h1>
 
-          <p className={styles.lead}>{site.summary}</p>
+          <p className={styles.lead}>{t(site.summary)}</p>
 
           <div className={styles.actions}>
             <PixelButton to="/projects">
-              Explore projects <span aria-hidden="true">→</span>
+              {t('Explore My Projects')} <span aria-hidden="true">→</span>
             </PixelButton>
             <PixelButton to="/about" variant="secondary">
-              About me
+              {t('About Me')}
             </PixelButton>
           </div>
 
-          <ul aria-label="Portfolio focus" className={styles.signals}>
-            <li>
-              <span>01</span>
-              Playful systems
-            </li>
-            <li>
-              <span>02</span>
-              Expressive worlds
-            </li>
-            <li>
-              <span>03</span>
-              Pixel-level care
-            </li>
-          </ul>
         </div>
 
         <div className={styles.artWrap}>
           <div className={styles.artFrame}>
             <div className={styles.artHud}>
-              <span>PLAYER_ONE</span>
-              <span>BUILD / ACTIVE</span>
+              <span>{t('PLAYER_ONE')}</span>
+              <span>{t('BUILD / ACTIVE')}</span>
             </div>
 
             <HeroConsole />
 
             <div className={styles.artFooter}>
-              <span>PRESS START TO EXPLORE</span>
+              <span>{t('PRESS START TO EXPLORE')}</span>
               <span aria-hidden="true" className={styles.cursor}>
                 _
               </span>

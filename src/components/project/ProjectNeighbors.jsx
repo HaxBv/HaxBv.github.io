@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import { themeToCssVars } from '../../lib/theme';
+import { useLocale } from '../../lib/locale';
 import { PixelSprite } from '../ui/PixelSprite';
 import { StatusBadge } from '../ui/StatusBadge';
 import { ProjectBackdrop } from './ProjectBackdrop';
 import styles from './ProjectNeighbors.module.css';
 
 function NeighborCard({ direction, project }) {
+  const { t } = useLocale();
   const isNext = direction === 'next';
 
   return (
@@ -26,7 +28,7 @@ function NeighborCard({ direction, project }) {
         <span className={styles.topline}>
           <span className={styles.direction}>
             <span aria-hidden="true">{isNext ? '→' : '←'}</span>{' '}
-            {isNext ? 'Next project' : 'Previous project'}
+              {t(isNext ? 'Next project' : 'Previous project')}
           </span>
           <StatusBadge status={project.status} statusKey={project.statusKey} />
         </span>
@@ -35,7 +37,7 @@ function NeighborCard({ direction, project }) {
         <span className={styles.tagline}>{project.tagline}</span>
 
         <span className={styles.cta}>
-          {isNext ? 'Continue onward' : 'Step back'}{' '}
+          {t(isNext ? 'Continue onward' : 'Step back')}{' '}
           <span aria-hidden="true">{isNext ? '→' : '←'}</span>
         </span>
       </div>
@@ -44,6 +46,7 @@ function NeighborCard({ direction, project }) {
 }
 
 function AllProjectsCard() {
+  const { t } = useLocale();
   return (
     <Link className={`${styles.card} ${styles.allCard}`} to="/projects">
       <div aria-hidden="true" className={styles.allPreview}>
@@ -55,12 +58,12 @@ function AllProjectsCard() {
 
       <div className={styles.body}>
         <span className={styles.topline}>
-          <span className={styles.direction}>Project index</span>
+          <span className={styles.direction}>{t('Project index')}</span>
         </span>
-        <span className={styles.title}>All projects</span>
-        <span className={styles.tagline}>Return to the full list of game worlds and case studies.</span>
+        <span className={styles.title}>{t('All projects')}</span>
+        <span className={styles.tagline}>{t('Return to the full list of game worlds and case studies.')}</span>
         <span className={styles.cta}>
-          Browse projects <span aria-hidden="true">→</span>
+          {t('Browse projects')} <span aria-hidden="true">→</span>
         </span>
       </div>
     </Link>
@@ -68,14 +71,15 @@ function AllProjectsCard() {
 }
 
 export function ProjectNeighbors({ next, previous }) {
+  const { t } = useLocale();
   return (
     <section aria-labelledby="more-projects-title" className={styles.section} id="more-projects">
       <header className={styles.head}>
         <div className={styles.eyebrow}>
           <span aria-hidden="true" className={styles.eyebrowMark} />
-          <span>Continue</span>
+          <span>{t('Continue')}</span>
         </div>
-        <h2 id="more-projects-title">More worlds.</h2>
+        <h2 id="more-projects-title">{t('More worlds.')}</h2>
       </header>
 
       <div className={styles.grid}>

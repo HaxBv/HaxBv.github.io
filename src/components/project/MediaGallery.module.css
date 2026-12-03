@@ -2,6 +2,35 @@
   position: relative;
 }
 
+.galleryToggle { margin-block: 1rem; }
+
+.expansion {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms ease, opacity 220ms ease;
+}
+
+.expansion[data-expanded='true'] { grid-template-rows: 1fr; opacity: 1; }
+.expansionInner { min-height: 0; overflow: clip; }
+.expansionInner > .grid { margin: 6px; }
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  background: radial-gradient(ellipse at left, var(--glow), transparent 74%), var(--bg);
+  color: var(--text-muted);
+}
+
+.empty svg { width: 2rem; flex: none; color: var(--accent); }
+.empty h3 { color: var(--text); margin-bottom: 0.35rem; }
+
+.gallery[data-pixel-art='true'] :is(.thumbImage, .dialogImage) { image-rendering: pixelated; }
+.gallery[data-frame='ink'] .thumbImage { object-fit: contain; }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

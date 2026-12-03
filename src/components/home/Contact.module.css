@@ -94,6 +94,8 @@
   font-style: normal;
 }
 
+.address { overflow-wrap: anywhere; }
+
 .prompt {
   margin-top: auto;
   color: var(--accent);

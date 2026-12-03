@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { themeToCssVars } from '../../lib/theme';
+import { useLocale } from '../../lib/locale';
 import { PixelSprite } from '../ui/PixelSprite';
 import styles from './ProjectArtwork.module.css';
 
@@ -18,6 +19,7 @@ function sideStyle(side) {
 }
 
 function ArtworkSide({ placement, project, side }) {
+  const { t } = useLocale();
   if (!side) {
     return null;
   }
@@ -39,8 +41,8 @@ function ArtworkSide({ placement, project, side }) {
       ) : (
         <div className={styles.slot}>
           <PixelSprite className={styles.slotIcon} variant="image" />
-          <span className={styles.slotLabel}>{side.label || 'Artwork'}</span>
-          <span className={styles.slotNote}>{side.slotLabel || 'Artwork slot'}</span>
+          <span className={styles.slotLabel}>{t(side.label || 'Artwork')}</span>
+          <span className={styles.slotNote}>{t(side.slotLabel || 'Artwork slot')}</span>
         </div>
       )}
     </div>

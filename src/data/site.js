@@ -1,3 +1,18 @@
+export const overworldTheme = {
+  background: '#17251C',
+  surface: '#22372A',
+  surfaceStrong: '#2E4A36',
+  accent: '#E8C56A',
+  accentSecondary: '#A9DCC8',
+  text: '#F5EFD9',
+  textMuted: '#B7C4AD',
+  backdropGradient:
+    'radial-gradient(circle at 22% 10%, rgba(232, 197, 106, 0.12), transparent 32%), radial-gradient(circle at 80% 24%, rgba(169, 220, 200, 0.08), transparent 30%), linear-gradient(160deg, #1C2E22 0%, #17251C 56%, #122017 100%)',
+  effects: [],
+  decorations: [],
+  motif: 'star',
+};
+
 export const siteTheme = {
   background: '#211D2B',
   surface: '#302A40',
@@ -17,30 +32,52 @@ export const site = {
   name: 'Jeremy Mamani',
   handle: 'HaxBv',
   role: 'Game Developer',
+  specialization: 'Pixel Artist & Aspiring 3D Creator',
   summary:
-    'A game developer portfolio exploring playful systems, expressive interfaces, and worlds worth getting lost in.',
+    "I'm a game developer passionate about strategy games, meaningful stories, and bringing original characters to life. With a foundation in pixel art and gameplay programming, I'm expanding my skills in 3D modeling and animation to create increasingly ambitious experiences.",
   about: {
+    lead: 'A lifelong passion for creating characters and worlds.',
     paragraphs: [
-      'This space collects the games, experiments, and worlds I am building as a game developer.',
-      'The focus is on clear mechanics, playful presentation, and small details that reward curiosity.',
-      'A fuller background and development story will be added here as the portfolio grows.',
+      'Ever since I was a child, drawing has been one of my favorite ways to express ideas. Over the years, I imagined countless characters and stories, and eventually discovered that game development could bring those ideas to life.',
+      "I'm currently studying at Tecsup, where I've been expanding my knowledge of game development, programming and digital art. My projects allow me to combine creativity with technical problem-solving, from designing pixel-art characters to building interactive gameplay systems.",
+      "While pixel art remains one of my strongest interests, I'm also exploring 3D modeling, animation, artificial intelligence and visual effects. My long-term goal is to develop original games with memorable characters, engaging mechanics and compelling stories.",
     ],
-    card: {
-      name: 'HaxBv',
-      role: 'Game Developer',
-      status: 'Building',
-    },
   },
   skills: {
-    intro:
-      'A detailed toolkit breakdown is on the way. Engines, languages, art tools, and workflow notes will live here.',
-    groups: [],
+    groups: [
+      { title: 'Game Engines', items: ['Unity', 'Unreal Engine'] },
+      { title: 'Programming', items: ['C#', 'C++'] },
+      { title: 'Web Technologies', items: ['HTML', 'CSS'] },
+      { title: '2D Art & Design', items: ['Aseprite', 'Adobe Photoshop', 'Pixel Art'] },
+      { title: '3D & Animation', note: 'Currently developing these skills.', items: ['Autodesk 3ds Max', '3D Modeling', '3D Animation'] },
+      { title: 'Development Tools', items: ['Git', 'GitHub', 'Visual Studio', 'Visual Studio Code', 'OpenCode'] },
+      { title: 'Multimedia', items: ['CapCut'] },
+      { title: 'Areas of Interest', items: ['Gameplay Programming', 'Game AI', 'Level Design', 'Shaders', 'Visual Effects', 'Audio', 'Interactive Storytelling'] },
+    ],
+  },
+  experience: {
+    lead: 'Learning by building, experimenting and collaborating.',
+    paragraphs: [
+      "I've participated in three game jams, including two international events organized by Tecsup. These experiences have given me opportunities to develop game ideas, collaborate with other creators and work within event deadlines.",
+      "I've also worked on both independent and team-based projects, combining gameplay programming, visual design and other development responsibilities.",
+    ],
+    count: 3,
+    internationalCount: 2,
+  },
+  featured: {
+    'apocalypse-morphosis': 'An action game about a shapeshifting ink entity defending Earth from an invasion of its own kind. Switch forms, combine abilities and fight to maintain control.',
+    'happy-toy-shop': 'A colorful toy shop game focused on serving customers and experiencing everyday life behind the counter.',
+    cardwars: 'A pixel-art strategy card game where players summon characters through portals and compete across a tactical battlefield.',
   },
   contact: {
-    heading: 'Contact channels are being prepared.',
-    body: 'This space is ready for an email address or social links when they are available.',
-    email: null,
-    links: [],
+    heading: "Let's Create Something Together.",
+    body: "I'm interested in internships, junior game development opportunities, freelance projects and collaborations with indie teams. If you're working on a game or have an idea you'd like to discuss, feel free to get in touch.",
+    email: 'jeremymamani832@gmail.com',
+    links: [
+      { label: 'GitHub', href: 'https://github.com/HaxBv' },
+      { label: 'Upwork', href: 'https://www.upwork.com/freelancers/~01a75d464416dbdbb6?mp_source=share' },
+      { label: 'itch.io', href: 'https://haxbv.itch.io/' },
+    ],
   },
 };
 
@@ -49,5 +86,6 @@ export const navigation = [
   { label: 'Projects', to: '/projects', sectionId: 'projects' },
   { label: 'Skills', to: '/skills', sectionId: 'skills' },
   { label: 'About', to: '/about', sectionId: 'about' },
+  { label: 'Experience', to: '/experience', sectionId: 'experience' },
   { label: 'Contact', to: '/contact', sectionId: 'contact' },
 ];

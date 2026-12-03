@@ -1,9 +1,11 @@
 import { site } from '../../data/site';
+import { useLocale } from '../../lib/locale';
 import { PixelSprite } from '../ui/PixelSprite';
 import { SectionHeading } from '../ui/SectionHeading';
 import styles from './About.module.css';
 
 export function About() {
+  const { t } = useLocale();
   const { about } = site;
 
   return (
@@ -11,64 +13,57 @@ export function About() {
       <div className={`${styles.inner} container`}>
         <div className={styles.copy}>
           <SectionHeading
+            id="about-title"
             index="03"
-            label="Player profile"
-            title="Built at the intersection of systems and play."
-          />
+            label={t('Player profile')}
+            title={t('About Me')}
+          >
+            {t(about.lead)}
+          </SectionHeading>
 
           <div className={styles.paragraphs}>
             {about.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <p key={paragraph}>{t(paragraph)}</p>
             ))}
           </div>
 
-          <p className={styles.note}>
-            <span aria-hidden="true" className={styles.noteDot} />
-            Profile details are intentionally left open until they can be written for real.
-          </p>
         </div>
 
-        <aside aria-label="Profile card" className={styles.cardWrap}>
+        <aside aria-label={t('Profile card')} className={styles.cardWrap}>
           <div className={styles.card}>
             <div className={styles.cardHeader}>
-              <span>PLAYER CARD</span>
+              <span>{t('PLAYER CARD')}</span>
               <span>ID / HAXBV</span>
             </div>
 
             <div className={styles.avatar}>
               <div aria-hidden="true" className={styles.avatarHalo} />
               <PixelSprite className={styles.avatarSprite} variant="cross" />
-              <span className={styles.avatarLabel}>READY</span>
+              <span className={styles.avatarLabel}>{t('READY')}</span>
             </div>
 
             <dl className={styles.stats}>
               <div>
-                <dt>Name</dt>
-                <dd>{about.card.name}</dd>
+                <dt>{t('Name')}</dt>
+                <dd>{site.name}</dd>
               </div>
               <div>
-                <dt>Role</dt>
-                <dd>{about.card.role}</dd>
+                <dt>{t('Role')}</dt>
+                <dd>{t(site.role)}</dd>
               </div>
               <div>
-                <dt>Status</dt>
-                <dd>{about.card.status}</dd>
+                <dt>{t('Education')}</dt>
+                <dd>{t('Tecsup · Fourth academic cycle')}</dd>
               </div>
               <div>
-                <dt>Mode</dt>
-                <dd>Creating</dd>
+                <dt>{t('Level')}</dt>
+                <dd>{t('Junior')} · {t('Personal and academic projects')}</dd>
               </div>
             </dl>
 
             <div className={styles.quest}>
-              <span>CURRENT QUEST</span>
-              <strong>Build a world worth exploring.</strong>
-              <div aria-hidden="true" className={styles.questBar}>
-                <span />
-                <span />
-                <span />
-                <span className={styles.questBarIdle} />
-              </div>
+              <span>{t('CURRENT QUEST')}</span>
+              <strong>{t('Build a world worth exploring.')}</strong>
             </div>
           </div>
 

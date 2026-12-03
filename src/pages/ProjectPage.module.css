@@ -15,6 +15,12 @@
   }
 }
 
+@media (820px < width <= 1100px) {
+  .page[data-frame='ink'] .content {
+    width: 56vw;
+  }
+}
+
 @media (max-width: 720px) {
   .content {
     width: calc(100% - 32px);

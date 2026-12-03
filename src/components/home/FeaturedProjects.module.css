@@ -34,32 +34,6 @@
   margin-top: 50px;
 }
 
-.loadingLine {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 34px;
-  color: var(--text-muted);
-  font-family: var(--font-pixel);
-  font-size: 0.54rem;
-  letter-spacing: 0.05em;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-
-.loadingDot {
-  width: 7px;
-  height: 7px;
-  background: var(--accent-secondary);
-  box-shadow: 0 0 10px var(--accent-secondary);
-  animation: blink 1.8s steps(1) infinite;
-}
-
-.cursor {
-  color: var(--accent);
-  animation: blink 1.2s steps(1) infinite;
-}
-
 @media (max-width: 980px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

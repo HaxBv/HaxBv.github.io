@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { projects } from '../../data/projects';
+import { localizeProject } from '../../data/projectCopy';
 import { navigation } from '../../data/site';
+import { useLocale } from '../../lib/locale';
 import { scrollToSection, scrollToTop } from '../../lib/motion';
 import { PixelSprite } from '../ui/PixelSprite';
 import styles from './Navbar.module.css';
@@ -15,6 +17,8 @@ function isActive(pathname, item) {
 }
 
 export function Navbar({ project }) {
+  const locale = useLocale();
+  const { t, language, chooseLanguage } = locale;
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
@@ -140,7 +144,7 @@ export function Navbar({ project }) {
   function renderProjectMenu() {
     return (
       <div
-        aria-label="Project worlds"
+        aria-label={t('Project worlds')}
         className={styles.projectsMenu}
         hidden={!projectsOpen}
         id="projects-menu"
@@ -148,7 +152,7 @@ export function Navbar({ project }) {
         ref={projectsMenuRef}
         role="group"
       >
-        <span className={styles.projectsMenuLabel}>Project worlds</span>
+        <span className={styles.projectsMenuLabel}>{t('Project worlds')}</span>
 
         {projects.map((projectItem, index) => {
           const isCurrentProject = location.pathname === `/projects/${projectItem.slug}`;
@@ -172,7 +176,7 @@ export function Navbar({ project }) {
               </span>
               <span className={styles.projectMenuCopy}>
                 <span className={styles.projectMenuTitle}>{projectItem.title}</span>
-                <span className={styles.projectMenuGenre}>{projectItem.genre}</span>
+                  <span className={styles.projectMenuGenre}>{localizeProject(projectItem, locale).genre}</span>
               </span>
               <span aria-hidden="true" className={styles.projectMenuIndex}>
                 {String(index + 1).padStart(2, '0')}
@@ -186,7 +190,7 @@ export function Navbar({ project }) {
           onClick={() => setProjectsOpen(false)}
           to="/projects"
         >
-          All projects <span aria-hidden="true">→</span>
+          {t('All projects')} <span aria-hidden="true">→</span>
         </Link>
       </div>
     );
@@ -201,11 +205,11 @@ export function Navbar({ project }) {
           </span>
           <span className={styles.brandText}>
             <strong>HaxBv</strong>
-            <small>Game Developer</small>
+            <small>{t('Game Developer')}</small>
           </span>
         </Link>
 
-        <nav aria-label="Primary" className={styles.desktopNav}>
+        <nav aria-label={t('Primary')} className={styles.desktopNav}>
           {navigation.map((item) => {
             const active = isActive(location.pathname, item);
 
@@ -221,12 +225,12 @@ export function Navbar({ project }) {
                     onKeyDown={handleProjectsKeyDown}
                     to={item.to}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                   <button
                     aria-controls="projects-menu"
                     aria-expanded={projectsOpen}
-                    aria-label={projectsOpen ? 'Close project menu' : 'Open project menu'}
+                    aria-label={t(projectsOpen ? 'Close project menu' : 'Open project menu')}
                     className={`${styles.dropdownToggle} ${
                       projectsOpen ? styles.dropdownToggleOpen : ''
                     }`}
@@ -252,7 +256,7 @@ export function Navbar({ project }) {
                 onClick={(event) => handleNavClick(event, item)}
                 to={item.to}
               >
-                {item.label}
+                {t(item.label)}
               </Link>
             );
           })}
@@ -266,28 +270,34 @@ export function Navbar({ project }) {
             </span>
           ) : (
             <span className={styles.contextLabel}>
-              Portfolio / {new Date().getFullYear()}
+              {t('Portfolio')} / {new Date().getFullYear()}
             </span>
           )}
         </div>
 
-        <button
-          aria-controls="primary-menu"
-          aria-expanded={menuOpen}
-          className={styles.menuButton}
-          onClick={() => setMenuOpen((open) => !open)}
-          ref={menuButtonRef}
-          type="button"
-        >
-          {menuOpen ? 'Close' : 'Menu'}
-        </button>
+        <div className={styles.controls}>
+          <div aria-label={t('Language')} className={styles.language} role="group">
+            <button aria-label="English" aria-pressed={language === 'en'} lang="en" onClick={() => chooseLanguage('en')} type="button">EN</button>
+            <button aria-label="Español" aria-pressed={language === 'es'} lang="es" onClick={() => chooseLanguage('es')} type="button">ES</button>
+          </div>
+          <button
+            aria-controls="primary-menu"
+            aria-expanded={menuOpen}
+            className={styles.menuButton}
+            onClick={() => setMenuOpen((open) => !open)}
+            ref={menuButtonRef}
+            type="button"
+          >
+            {t(menuOpen ? 'Close' : 'Menu')}
+          </button>
+        </div>
       </div>
 
       <div
         className={`${styles.mobilePanel} ${menuOpen ? styles.mobilePanelOpen : ''}`}
         id="primary-menu"
       >
-        <nav aria-label="Mobile primary" className={styles.mobileNav}>
+        <nav aria-label={t('Mobile primary')} className={styles.mobileNav}>
           {navigation.map((item) => {
             const active = isActive(location.pathname, item);
 
@@ -299,7 +309,7 @@ export function Navbar({ project }) {
                 onClick={(event) => handleNavClick(event, item)}
                 to={item.to}
               >
-                <span>{item.label}</span>
+                <span>{t(item.label)}</span>
                 <span aria-hidden="true" className={styles.mobileArrow}>
                   →
                 </span>
@@ -309,7 +319,7 @@ export function Navbar({ project }) {
         </nav>
 
         <div className={styles.mobileProjects}>
-          <span className={styles.mobileProjectsLabel}>Project worlds</span>
+          <span className={styles.mobileProjectsLabel}>{t('Project worlds')}</span>
           <div className={styles.mobileProjectList}>
             {projects.map((projectItem, index) => {
               const isCurrentProject = location.pathname === `/projects/${projectItem.slug}`;
@@ -340,13 +350,13 @@ export function Navbar({ project }) {
             })}
           </div>
           <Link className={styles.mobileAllProjects} to="/projects" onClick={() => setMenuOpen(false)}>
-            All projects <span aria-hidden="true">→</span>
+            {t('All projects')} <span aria-hidden="true">→</span>
           </Link>
         </div>
 
         {project ? (
           <div className={styles.mobileContext}>
-            <span>Current environment</span>
+            <span>{t('Current environment')}</span>
             <strong>{project.title}</strong>
           </div>
         ) : null}

@@ -1,28 +1,10 @@
 export const projects = [
   {
     slug: 'apocalypse-morphosis',
+    galleryFromFolder: true,
     title: 'Apocalypse Morphosis',
     titleLines: ['Apocalypse', 'Morphosis'],
-    status: 'In Development',
-    statusKey: 'in-development',
-    genre: "2.5D Beat 'em Up / Action",
-    tagline: 'Power comes at the cost of control.',
-    intro:
-      'An ink entity fights to protect Earth from monsters of his own kind. Transform into powerful forms, face dangerous enemies, and manage the consequences of losing control.',
-    about: {
-      title: 'An ink entity against its own kind.',
-      lead:
-        "Apocalypse Morphosis is a 2.5D beat 'em up about defending Earth in a body that can become both weapon and risk.",
-      paragraphs: [
-        'Inkman stands between Earth and monsters born from the same ink. Combat pushes him to transform, trading a familiar way of fighting for a form built around a different approach.',
-        'The fantasy is not only about getting stronger. Power is tied to instability: the forms that make combat possible also put control on the line.',
-      ],
-      facts: [
-        { label: 'Genre', value: "2.5D beat 'em up / action" },
-        { label: 'Perspective', value: '2.5D side-scrolling combat' },
-        { label: 'Core tension', value: 'Power versus control' },
-      ],
-    },
+    statusKey: 'discontinued',
     theme: {
       background: '#15101D',
       surface: '#302033',
@@ -87,29 +69,23 @@ export const projects = [
     artwork: {
       background: { src: null, opacity: 0.34 },
       left: {
-        src: null,
-        alt: '',
-        label: 'Inkman',
-        slotLabel: 'Character artwork',
-        width: 'min(26vw, 500px)',
-        height: 'min(78vh, 920px)',
-        bottom: '1vh',
-        offsetX: '0vw',
+        src: '/images/projects/apocalypse-morphosis/characters/enemies.png',
+        width: 'min(calc(29vw - 12px), 680px)',
+        height: 'min(72svh, 460px)',
+        bottom: '14svh',
+        offsetX: '8px',
         scale: 1,
         opacity: 1,
         rotate: 0,
       },
       right: {
-        src: null,
-        alt: '',
-        label: 'Ink monsters',
-        slotLabel: 'Enemy artwork',
-        width: 'min(26vw, 500px)',
-        height: 'min(72vh, 860px)',
-        bottom: '3vh',
-        offsetX: '0vw',
+        src: '/images/projects/apocalypse-morphosis/characters/heroes.png',
+        width: 'min(calc(29vw - 12px), 680px)',
+        height: 'min(72svh, 460px)',
+        bottom: '14svh',
+        offsetX: '-8px',
         scale: 1,
-        opacity: 0.92,
+        opacity: 1,
         rotate: 0,
       },
     },
@@ -121,131 +97,6 @@ export const projects = [
       contribution: true,
       moreProjects: true,
     },
-    gameplay: {
-      title: 'Three ideas drive every fight.',
-      lead:
-        'The core mechanics are built around changing form, staying in motion, and living with the risk that comes with power.',
-    },
-    features: [
-      {
-        title: 'Transformation System',
-        description:
-          'Switch between different forms to adapt combat abilities and playstyles.',
-        tags: ['Forms', 'Playstyle shifts'],
-        icon: 'rune',
-        emphasis: true,
-      },
-      {
-        title: 'Fast-Paced Combat',
-        description: "Fight enemies in a 2.5D beat 'em up environment.",
-        tags: ['2.5D combat', 'Enemy encounters'],
-        icon: 'spark',
-      },
-      {
-        title: 'Out of Control',
-        description:
-          'Transformations grant power but introduce the risk of temporarily losing control.',
-        tags: ['Risk', 'Instability'],
-        icon: 'cross',
-      },
-    ],
-    gallery: [
-      {
-        id: 'gameplay-screenshot',
-        category: 'Gameplay',
-        label: 'Gameplay screenshot',
-        caption: null,
-        aspect: '16 / 9',
-        span: 'wide',
-        src: null,
-        alt: '',
-      },
-      {
-        id: 'inkman-artwork',
-        category: 'Character',
-        label: 'Inkman character artwork',
-        caption: null,
-        aspect: '3 / 4',
-        span: 'normal',
-        src: null,
-        alt: '',
-      },
-      {
-        id: 'transformation-showcase',
-        category: 'Gameplay',
-        label: 'Transformation showcase',
-        caption: null,
-        aspect: '3 / 4',
-        span: 'normal',
-        src: null,
-        alt: '',
-      },
-      {
-        id: 'enemy-designs',
-        category: 'Creature design',
-        label: 'Enemy designs',
-        caption: null,
-        aspect: '4 / 3',
-        span: 'normal',
-        src: null,
-        alt: '',
-      },
-      {
-        id: 'environment-artwork',
-        category: 'Environment',
-        label: 'Environment artwork',
-        caption: null,
-        aspect: '16 / 9',
-        span: 'wide',
-        src: null,
-        alt: '',
-      },
-    ],
-    process: {
-      title: 'The road is being documented.',
-      lead:
-        'Stages are listed as a framework. None is marked complete until its details can be verified.',
-      stages: [
-        {
-          title: 'Initial concept',
-          status: 'pending',
-          description:
-            'Core direction: an ink entity defending Earth from monsters of his own kind, with transformations tied to risk.',
-        },
-        {
-          title: 'Design and prototyping',
-          status: 'pending',
-          description: 'Notes for this stage have not been published yet.',
-        },
-        {
-          title: 'Gameplay implementation',
-          status: 'pending',
-          description: 'Implementation details will be added when they can be verified.',
-        },
-        {
-          title: 'Art and visual development',
-          status: 'pending',
-          description: 'Character and environment artwork will be documented here.',
-        },
-        {
-          title: 'Testing and refinement',
-          status: 'pending',
-          description: 'Playtesting and iteration notes will appear here once available.',
-        },
-      ],
-    },
-    contribution: {
-      title: 'Role, craft, and technical notes.',
-      lead:
-        'Verified responsibilities, tools, and challenge write-ups will be added as the project documentation is completed.',
-      role: null,
-      summary: null,
-      responsibilities: [],
-      skills: [],
-      challenges: [],
-    },
-    technologies: [],
-    links: [],
   },
   {
     slug: 'happy-toy-shop',

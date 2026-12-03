@@ -1,4 +1,5 @@
 import { PixelButton } from '../ui/PixelButton';
+import { useLocale } from '../../lib/locale';
 import { PixelSprite } from '../ui/PixelSprite';
 import { MediaGallery } from './MediaGallery';
 import styles from './ProjectSections.module.css';
@@ -36,6 +37,17 @@ function DetailList({ emptyLabel, items }) {
 }
 
 function ContributionPanel({ contribution }) {
+  const { t } = useLocale();
+  if (contribution.credits) return (
+    <div className={styles.contributionGrid}>
+      {contribution.credits.map(({ title, description }) => (
+        <article className={styles.contributionCard} key={title}>
+          <h3 className={styles.roleValue}>{title}</h3>
+          <p className={styles.roleSummary}>{description}</p>
+        </article>
+      ))}
+    </div>
+  );
   const groups = [
     {
       label: 'Responsibilities',
@@ -57,9 +69,9 @@ function ContributionPanel({ contribution }) {
   return (
     <div className={styles.contributionGrid}>
       <article className={`${styles.contributionCard} ${styles.roleCard}`}>
-        <span className={styles.panelLabel}>Role</span>
+        <span className={styles.panelLabel}>{t('Role')}</span>
         <p className={styles.roleValue}>
-          {contribution.role || 'Role details are pending documentation.'}
+          {contribution.role || t('Role details are pending documentation.')}
         </p>
         {contribution.summary ? (
           <p className={styles.roleSummary}>{contribution.summary}</p>
@@ -68,8 +80,8 @@ function ContributionPanel({ contribution }) {
 
       {groups.map((group) => (
         <article className={styles.contributionCard} key={group.label}>
-          <span className={styles.panelLabel}>{group.label}</span>
-          <DetailList emptyLabel={group.emptyLabel} items={group.items} />
+          <span className={styles.panelLabel}>{t(group.label)}</span>
+          <DetailList emptyLabel={t(group.emptyLabel)} items={group.items} />
         </article>
       ))}
     </div>
@@ -77,6 +89,7 @@ function ContributionPanel({ contribution }) {
 }
 
 function ProcessTimeline({ process }) {
+  const { t } = useLocale();
   return (
     <ol className={styles.timeline}>
       {process.stages.map((stage) => (
@@ -85,9 +98,7 @@ function ProcessTimeline({ process }) {
           <div className={styles.timelineBody}>
             <div className={styles.timelineTop}>
               <h3>{stage.title}</h3>
-              <span className={styles.stageStatus}>
-                {stage.status === 'pending' ? 'Pending' : stage.status}
-              </span>
+              {stage.status && <span className={styles.stageStatus}>{t(stage.status === 'pending' ? 'Pending' : stage.status)}</span>}
             </div>
             <p>{stage.description}</p>
           </div>
@@ -98,6 +109,7 @@ function ProcessTimeline({ process }) {
 }
 
 export function ProjectSections({ project }) {
+  const { t } = useLocale();
   const { about, contribution, features, gameplay, gallery, links, process, sections, theme } =
     project;
   const hasLinks = links.some((link) => link.href);
@@ -113,7 +125,7 @@ export function ProjectSections({ project }) {
         id="about"
         index={nextNumber()}
         key="about"
-        kicker="Overview"
+        kicker={t(project.forms ? 'About the Game' : 'Overview')}
         title={about.title}
       >
         <div className={styles.aboutGrid}>
@@ -128,7 +140,7 @@ export function ProjectSections({ project }) {
               <span aria-hidden="true" className={styles.factsIcon}>
                 <PixelSprite variant={theme.motif} />
               </span>
-              <span className={styles.panelLabel}>Project facts</span>
+              <span className={styles.panelLabel}>{t('Project facts')}</span>
             </div>
             <dl className={styles.factList}>
               {about.facts.map((fact) => (
@@ -151,7 +163,7 @@ export function ProjectSections({ project }) {
         id="gameplay"
         index={nextNumber()}
         key="gameplay"
-        kicker="Gameplay"
+        kicker={t(project.forms ? 'Gameplay & Mechanics' : 'Gameplay')}
         title={gameplay.title}
       >
         <div className={styles.featureGrid}>
@@ -172,11 +184,11 @@ export function ProjectSections({ project }) {
               </div>
               <h3>{feature.title}</h3>
               <p>{feature.description}</p>
-              <ul className={styles.tags}>
+               {feature.tags.length > 0 && <ul className={styles.tags}>
                 {feature.tags.map((tag) => (
                   <li key={tag}>{tag}</li>
                 ))}
-              </ul>
+               </ul>}
             </article>
           ))}
         </div>
@@ -184,15 +196,30 @@ export function ProjectSections({ project }) {
     );
   }
 
-  if (gallery.length && sections.gallery !== false) {
+  if (project.forms?.length) {
+    content.push(
+      <Section id="transformations" index={nextNumber()} key="transformations" kicker={t('Forms')} title={t('Transformation Preview')}>
+        <ul className={styles.formGrid}>
+          {project.forms.map((name, index) => (
+            <li className={styles.formCard} key={name}>
+              <div className={styles.formSlot} aria-hidden="true"><PixelSprite variant={['rune', 'spark', 'cross', 'star'][index]} /></div>
+              <h3>{name}</h3><span>{t('Artwork pending')}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>,
+    );
+  }
+
+  if ((gallery.length || project.galleryFromFolder) && sections.gallery !== false) {
     content.push(
       <Section
-        description="Artwork, characters, and gameplay captures will appear here as they are published."
+        description={project.galleryFromFolder ? undefined : t('Artwork, characters, and gameplay captures will appear here as they are published.')}
         id="gallery"
         index={nextNumber()}
         key="gallery"
-        kicker="Media"
-        title="The world, frame by frame."
+        kicker={t('Media')}
+        title={t(project.galleryFromFolder ? 'Gallery' : 'The world, frame by frame.')}
       >
         <MediaGallery project={project} />
       </Section>,
@@ -206,7 +233,7 @@ export function ProjectSections({ project }) {
         id="process"
         index={nextNumber()}
         key="process"
-        kicker="Development"
+        kicker={t(project.forms ? 'Development Process' : 'Development')}
         title={process.title}
       >
         <ProcessTimeline process={process} />
@@ -221,32 +248,42 @@ export function ProjectSections({ project }) {
         id="contribution"
         index={nextNumber()}
         key="contribution"
-        kicker="Contribution"
+        kicker={t('Contribution')}
         title={contribution.title}
       >
         <ContributionPanel contribution={contribution} />
+        {project.technologies.length > 0 && (
+          <article className={`${styles.contributionCard} ${styles.tools}`}>
+            <h3 className={styles.panelLabel}>{t('Technologies')}</h3>
+            <ul className={styles.tags}>{project.technologies.map(tool => <li key={tool}>{tool}</li>)}</ul>
+          </article>
+        )}
       </Section>,
     );
   }
 
+  if (project.statusNote) content.push(
+    <Section description={project.statusNote} id="status" index={nextNumber()} key="status" kicker={t('Project Status')} title={project.status} />,
+  );
+
   content.push(
     <Section
-      description="Public builds, store pages, and project channels appear here when they are available."
+      description={project.statusNote ? undefined : t('Public builds, store pages, and project channels appear here when they are available.')}
       id="links"
       index={nextNumber()}
       key="links"
-      kicker="Links"
-      title="Builds and channels."
+      kicker={t('Links')}
+      title={t(project.statusNote ? 'Original beta on itch.io' : 'Builds and channels.')}
     >
       {hasLinks ? (
         <ul className={styles.linksList}>
           {links.map((link) => (
             <li key={link.label}>
               {link.href ? (
-                <PixelButton href={link.href}>{link.label}</PixelButton>
+                <PixelButton external href={link.href}>{link.label}</PixelButton>
               ) : (
                 <span className={styles.linkPending}>
-                  {link.label} <span>Pending</span>
+                  {link.label} <span>{t('Pending')}</span>
                 </span>
               )}
             </li>
@@ -258,9 +295,9 @@ export function ProjectSections({ project }) {
             <PixelSprite variant={theme.motif} />
           </span>
           <div>
-            <h3>No public links yet</h3>
+            <h3>{t('No public links yet')}</h3>
             <p>
-              A playable build, store page, or project link has not been published for this game.
+              {t('A playable build, store page, or project link has not been published for this game.')}
             </p>
           </div>
         </div>
@@ -268,9 +305,9 @@ export function ProjectSections({ project }) {
 
       <div className={styles.linksFooter}>
         <PixelButton to="/projects" variant="secondary">
-          All projects
+          {t('All projects')}
         </PixelButton>
-        <span className={styles.linksNote}>Status: {project.status}</span>
+        {!project.statusNote && <span className={styles.linksNote}>{t('Status')}: {project.status}</span>}
       </div>
     </Section>,
   );

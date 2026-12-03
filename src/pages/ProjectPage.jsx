@@ -3,16 +3,20 @@ import { ProjectHero } from '../components/project/ProjectHero';
 import { ProjectNeighbors } from '../components/project/ProjectNeighbors';
 import { ProjectSections } from '../components/project/ProjectSections';
 import { getProjectBySlug, getProjectNeighbors, projects } from '../data/projects';
+import { localizeProject } from '../data/projectCopy';
+import { useLocale } from '../lib/locale';
 import { NotFoundPage } from './NotFoundPage';
 import styles from './ProjectPage.module.css';
 
 export function ProjectPage() {
   const { slug } = useParams();
-  const project = getProjectBySlug(slug);
+  const locale = useLocale();
+  const baseProject = getProjectBySlug(slug);
 
-  if (!project) {
+  if (!baseProject) {
     return <NotFoundPage />;
   }
+  const project = localizeProject(baseProject, locale);
 
   const projectIndex = projects.findIndex((item) => item.slug === project.slug);
   const { next, previous } = getProjectNeighbors(project.slug);
@@ -23,7 +27,7 @@ export function ProjectPage() {
         <ProjectHero index={projectIndex} project={project} total={projects.length} />
         <ProjectSections project={project} />
         {project.sections.moreProjects !== false ? (
-          <ProjectNeighbors next={next} previous={previous} />
+          <ProjectNeighbors next={next && localizeProject(next, locale)} previous={previous && localizeProject(previous, locale)} />
         ) : null}
       </div>
     </article>
