@@ -201,6 +201,9 @@ export function OverworldPage({ covered = false }) {
           </div>
 
           <div className={styles.actions}>
+            <Link className={`${styles.action} ${styles.projectsAction}`} to="/projects">
+              {t('View projects')}
+            </Link>
             <button aria-label={t('Open map')} className={styles.action} onClick={openMap} type="button">
               <MapIcon />
               <span>{t('Map')}</span>

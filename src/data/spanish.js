@@ -1,4 +1,5 @@
 export const spanish = {
+  'View projects': 'Ver proyectos',
   'I enjoy learning new things and joining projects that help me grow as an independent programmer.': 'Me gusta aprender cosas nuevas y participar en proyectos que me ayuden a crecer como programador independiente.',
   'Two games built at game jams.': 'Dos juegos creados en game jams.',
   'A Halloween game in which you switch between normal mode and trick mode. Trick mode changes the map and opens new areas. Collect candy around the map to advance to the next level.': 'Un juego de Halloween en el que alternas entre el modo normal y el modo truco. El modo truco cambia el mapa y abre nuevas zonas. Recoge dulces repartidos por el mapa para pasar al siguiente nivel.',

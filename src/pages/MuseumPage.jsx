@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ProjectSections } from '../components/project/ProjectSections';
 import { exhibitionRooms, createExhibition } from '../data/museum';
 import { localizeProject } from '../data/projectCopy';
@@ -109,7 +109,7 @@ function ProjectDirectory() {
     <ul className={styles.directory}>
       {projects.map((project) => (
         <li key={project.slug} style={{ '--ticket-color': project.theme.accent }}>
-          <Link to={`/projects/${project.slug}`}>
+          <Link to={`/projects/${project.slug}?exhibit=about`}>
             <strong>{project.title}</strong>
             <span>{localizeProject(project, locale).genre}</span>
           </Link>
@@ -157,9 +157,19 @@ function Exhibition({ project }) {
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const [nearby, setNearby] = useState(null);
-  const [reading, setReading] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const reading = room.stations.find((station) => station.id === searchParams.get('exhibit'));
   const [guideOpen, setGuideOpen] = useState(false);
   const overlayOpen = guideOpen || Boolean(reading);
+
+  function setReading(station) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      if (station) next.set('exhibit', station.id);
+      else next.delete('exhibit');
+      return next;
+    }, { replace: true });
+  }
 
   useEffect(() => {
     translateRef.current = t;
