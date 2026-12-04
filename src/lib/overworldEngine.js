@@ -1,5 +1,6 @@
-import { overworldAreas, overworldPaths, overworldWorld, smoothPathD } from '../data/overworld';
+import { homeLandmarks, overworldAreas, overworldPaths, overworldWorld, smoothPathD } from '../data/overworld';
 import { prefersReducedMotion } from './motion';
+import { paintExhibition, paintHouse, paintMailbox, roomBounds } from './museumScenery';
 
 const TAU = Math.PI * 2;
 const WORLD = overworldWorld;
@@ -115,6 +116,7 @@ function buildScene() {
   ];
   const inkPool = { x: 1220, y: 1460, radiusX: 174, radiusY: 104, rotation: 0.05 };
   const obstacles = [
+    { type: 'rect', x: 1118, y: 708, width: 164, height: 111 },
     { type: 'rect', x: shop.x - shop.width / 2, y: 448, width: shop.width, height: 288 },
     { type: 'circle', x: arena.x, y: arena.y, radius: arena.radius },
     { type: 'circle', x: inkPool.x - 98, y: inkPool.y, radius: 88 },
@@ -1098,6 +1100,8 @@ function paintWorld(scene) {
   drawPaths(ctx);
   scene.ponds.forEach((pond, index) => drawPond(ctx, pond, index));
   drawHub(ctx);
+  paintHouse(ctx, homeLandmarks[0].marker.x, homeLandmarks[0].marker.y);
+  paintMailbox(ctx, homeLandmarks[1].marker.x, homeLandmarks[1].marker.y);
   drawToyShop(ctx);
   drawCardArena(ctx);
   drawInkClearing(ctx, scene);
@@ -1643,15 +1647,25 @@ function readSavedPosition() {
   return null;
 }
 
-export function createOverworld(canvas, { onAreaChange } = {}) {
-  const scene = buildScene();
-  const worldCanvas = paintWorld(scene);
+export function createOverworld(canvas, { getAreaLabel, onAreaChange, room } = {}) {
+  const { left, top, right, bottom } = roomBounds;
+  const scene = room ? { obstacles: [
+    { type: 'rect', x: 0, y: 0, width: left, height: WORLD.height },
+    { type: 'rect', x: right, y: 0, width: WORLD.width - right, height: WORLD.height },
+    { type: 'rect', x: left, y: 0, width: right - left, height: top },
+    { type: 'rect', x: left, y: bottom, width: right - left, height: WORLD.height - bottom },
+    ...room.stations.map(({ marker: { x, y } }) => ({
+      type: 'rect', x: x - 58, y: y - 80, width: 116, height: 55,
+    })),
+  ] } : buildScene();
+  const worldCanvas = room ? paintExhibition(WORLD, room) : paintWorld(scene);
+  const areas = room ? room.stations : [...overworldAreas, ...homeLandmarks];
   const grid = createGrid(scene.obstacles);
   const context = canvas.getContext('2d');
-  const savedPosition = readSavedPosition();
+  const savedPosition = room ? null : readSavedPosition();
   const startPosition = savedPosition && isPointWalkable(scene.obstacles, savedPosition.x, savedPosition.y)
     ? savedPosition
-    : WORLD.spawn;
+    : room?.spawn ?? WORLD.spawn;
   const player = {
     x: startPosition.x,
     y: startPosition.y,
@@ -1679,7 +1693,7 @@ export function createOverworld(canvas, { onAreaChange } = {}) {
     let nextArea = null;
     let nextDistance = Infinity;
 
-    overworldAreas.forEach((area) => {
+    areas.forEach((area) => {
       const distance = distanceBetween(player.x, player.y, area.entrance.x, area.entrance.y);
 
       if (distance < area.promptRadius && distance < nextDistance) {
@@ -1695,6 +1709,7 @@ export function createOverworld(canvas, { onAreaChange } = {}) {
   }
 
   function savePosition() {
+    if (room) return;
     try {
       sessionStorage.setItem(POSITION_KEY, JSON.stringify({
         x: Math.round(player.x),
@@ -1754,9 +1769,7 @@ export function createOverworld(canvas, { onAreaChange } = {}) {
   }
 
   function moveTo(targetX, targetY) {
-    const area = overworldAreas.find(
-      (item) => distanceBetween(targetX, targetY, item.marker.x, item.marker.y) < 82,
-    );
+    const area = areas.find((item) => distanceBetween(targetX, targetY, item.marker.x, item.marker.y) < 82);
     const goal = area ? area.entrance : { x: targetX, y: targetY };
     navigateTo(goal.x, goal.y);
   }
@@ -1833,10 +1846,10 @@ export function createOverworld(canvas, { onAreaChange } = {}) {
   function updateCamera(delta) {
     const halfWidth = view.width / view.zoom / 2;
     const halfHeight = view.height / view.zoom / 2;
-    const minX = Math.min(halfWidth, WORLD.width / 2);
-    const maxX = Math.max(WORLD.width - halfWidth, WORLD.width / 2);
-    const minY = Math.min(halfHeight, WORLD.height / 2);
-    const maxY = Math.max(WORLD.height - halfHeight, WORLD.height / 2);
+    const minX = room ? Math.min(left + halfWidth, (left + right) / 2) : Math.min(halfWidth, WORLD.width / 2);
+    const maxX = room ? Math.max(right - halfWidth, (left + right) / 2) : Math.max(WORLD.width - halfWidth, WORLD.width / 2);
+    const minY = room ? Math.min(top + halfHeight, (top + bottom) / 2) : Math.min(halfHeight, WORLD.height / 2);
+    const maxY = room ? Math.max(bottom - halfHeight, (top + bottom) / 2) : Math.max(WORLD.height - halfHeight, WORLD.height / 2);
     const targetX = clamp(player.x, minX, maxX);
     const targetY = clamp(player.y, minY, maxY);
     const easing = state.reduced ? 1 : 1 - Math.exp(-delta * 6.2);
@@ -1854,7 +1867,9 @@ export function createOverworld(canvas, { onAreaChange } = {}) {
     view.dpr = Math.min(window.devicePixelRatio || 1, 2);
     view.width = bounds.width;
     view.height = bounds.height;
-    view.zoom = clamp(Math.min(bounds.width / 1280, bounds.height / 800), 0.62, 1.15);
+    view.zoom = room
+      ? clamp(Math.min(bounds.width / 1190, bounds.height / 755), 0.56, 1.22)
+      : clamp(Math.min(bounds.width / 1280, bounds.height / 800), 0.62, 1.15);
     canvas.width = Math.round(bounds.width * view.dpr);
     canvas.height = Math.round(bounds.height * view.dpr);
     updateCamera(1);
@@ -1863,16 +1878,34 @@ export function createOverworld(canvas, { onAreaChange } = {}) {
   function render(time) {
     context.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
     context.clearRect(0, 0, view.width, view.height);
-    context.fillStyle = '#b5c995';
+    context.fillStyle = room?.floor[1] ?? '#b5c995';
     context.fillRect(0, 0, view.width, view.height);
     context.save();
     context.translate(view.width / 2 - camera.x * view.zoom, view.height / 2 - camera.y * view.zoom);
     context.scale(view.zoom, view.zoom);
     context.drawImage(worldCanvas, 0, 0);
-    drawAreaAuras(context, time, state.reduced, state.activeAreaId);
-    drawAmbient(context, scene, time, state.reduced);
+    if (!room) {
+      drawAreaAuras(context, time, state.reduced, state.activeAreaId);
+      drawAmbient(context, scene, time, state.reduced);
+    }
     drawDestination(context, player, time, state.reduced);
     drawFox(context, player, time, state.reduced);
+    if (room) {
+      context.textBaseline = 'middle';
+      context.textAlign = 'center';
+      context.font = room.kind === 'cards' ? 'bold 20px Georgia' : 'bold 19px system-ui';
+      for (const station of areas) {
+        const label = getAreaLabel(station.title);
+        const { x, y } = station.marker;
+        const width = context.measureText(label).width + 26;
+        context.fillStyle = room.floor[1];
+        context.fillRect(x - width / 2, y + 26, width, 32);
+        context.strokeStyle = station.id === state.activeAreaId ? room.light : room.accent + '75';
+        context.strokeRect(x - width / 2, y + 26, width, 32);
+        context.fillStyle = room.light;
+        context.fillText(label, x, y + 42);
+      }
+    }
     context.restore();
   }
 
@@ -1905,7 +1938,8 @@ export function createOverworld(canvas, { onAreaChange } = {}) {
 
     if (
       target instanceof HTMLElement
-      && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      && target !== canvas
+      && target.closest('a, button, input, textarea, select, [contenteditable]')
     ) {
       return;
     }

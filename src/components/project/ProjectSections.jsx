@@ -9,7 +9,7 @@ function Section({ children, description, id, index, kicker, title }) {
     <section aria-labelledby={`${id}-title`} className={styles.section} id={id}>
       <header className={styles.sectionHead}>
         <div className={styles.eyebrow}>
-          <span className={styles.number}>{index}</span>
+          {index && <span className={styles.number}>{index}</span>}
           <span className={styles.kicker}>{kicker}</span>
         </div>
         <h2 className={styles.heading} id={`${id}-title`}>
@@ -108,14 +108,14 @@ function ProcessTimeline({ process }) {
   );
 }
 
-export function ProjectSections({ project }) {
+export function ProjectSections({ project, exhibitSections }) {
   const { t } = useLocale();
   const { about, contribution, features, gameplay, gallery, links, process, sections, theme } =
     project;
   const hasLinks = links.some((link) => link.href);
   let sectionCount = 0;
 
-  const nextNumber = () => String((sectionCount += 1)).padStart(2, '0');
+  const nextNumber = () => exhibitSections ? null : String((sectionCount += 1)).padStart(2, '0');
   const content = [];
 
   if (about && sections.about !== false) {
@@ -314,7 +314,7 @@ export function ProjectSections({ project }) {
 
   return (
     <div className={styles.sections} data-frame={theme.frameVariant}>
-      {content}
+      {exhibitSections ? content.filter((section) => exhibitSections.includes(section.key)) : content}
     </div>
   );
 }

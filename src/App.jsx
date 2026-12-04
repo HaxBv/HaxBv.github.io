@@ -2,23 +2,15 @@ import { useEffect, useMemo } from 'react';
 import {
   HashRouter,
   matchPath,
-  Route,
-  Routes,
   useLocation,
 } from 'react-router-dom';
-import { Footer } from './components/layout/Footer';
 import { Navbar } from './components/layout/Navbar';
-import { ScrollManager } from './components/layout/ScrollManager';
-import { ProjectArtworkStage } from './components/project/ProjectArtwork';
-import { ProjectBackdrop } from './components/project/ProjectBackdrop';
 import { getProjectBySlug } from './data/projects';
 import { overworldTheme, siteTheme } from './data/site';
 import { LocaleProvider, useLocale } from './lib/locale';
 import { themeToCssVars } from './lib/theme';
-import { HomePage } from './pages/HomePage';
+import { MuseumPage } from './pages/MuseumPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { OverworldPage } from './pages/OverworldPage';
-import { ProjectPage } from './pages/ProjectPage';
 import styles from './App.module.css';
 
 const pageTitles = {
@@ -44,10 +36,11 @@ function AppShell() {
   const location = useLocation();
   const projectMatch = matchPath({ path: '/projects/:slug', end: true }, location.pathname);
   const project = projectMatch ? getProjectBySlug(projectMatch.params.slug) : null;
-  const isOverworld = location.pathname === '/';
-  const theme = project?.theme || (isOverworld ? overworldTheme : siteTheme);
+  const pathname = location.pathname.replace(/\/+$/, '') || '/';
+  const isMuseum = Boolean(project || Object.hasOwn(pageTitles, pathname));
+  const theme = project?.theme || (isMuseum ? overworldTheme : siteTheme);
   const themeVariables = useMemo(() => themeToCssVars(theme), [theme]);
-  const pageTitle = getPageTitle(location.pathname, project, t);
+  const pageTitle = getPageTitle(pathname, project, t);
 
   useEffect(() => {
     document.title = pageTitle;
@@ -67,37 +60,21 @@ function AppShell() {
   return (
     <div className={styles.appShell} style={themeVariables}>
       <div aria-hidden="true" className={styles.ambient} />
-      {project ? <ProjectBackdrop project={project} /> : null}
-      <ProjectArtworkStage project={project} />
 
       <a className={styles.skipLink} href="#main-content" onClick={handleSkipLink}>
         {t('Skip to content')}
       </a>
 
       <Navbar project={project} />
-      <ScrollManager />
 
       <main
-        className={`${styles.main} ${isOverworld ? styles.mainWorld : ''}`}
+        className={`${styles.main} ${isMuseum ? styles.mainWorld : ''}`}
         id="main-content"
         tabIndex={-1}
       >
-        <div className={styles.routeFrame} key={location.pathname}>
-          <Routes location={location}>
-            <Route element={<OverworldPage />} path="/" />
-            <Route element={<HomePage />} path="/portfolio" />
-            <Route element={<HomePage />} path="/projects" />
-            <Route element={<HomePage />} path="/skills" />
-            <Route element={<HomePage />} path="/about" />
-            <Route element={<HomePage />} path="/experience" />
-            <Route element={<HomePage />} path="/contact" />
-            <Route element={<ProjectPage />} path="/projects/:slug" />
-            <Route element={<NotFoundPage />} path="*" />
-          </Routes>
-        </div>
+        {isMuseum ? <MuseumPage pathname={pathname} project={project} /> : <NotFoundPage />}
       </main>
 
-      {isOverworld ? null : <Footer />}
     </div>
   );
 }

@@ -80,6 +80,19 @@ export const overworldAreas = [
   },
 ];
 
+export const homeLandmarks = [
+  {
+    id: 'house', title: 'Jeremy’s house', locationKey: 'The courtyard', route: '/about',
+    icon: 'house', accent: '#F3CC82', accentSecondary: '#DDA379',
+    marker: { x: 1200, y: 811 }, entrance: { x: 1200, y: 862 }, promptRadius: 104,
+  },
+  {
+    id: 'mail', title: 'Mailbox', locationKey: 'The courtyard', route: '/contact',
+    icon: 'mail', accent: '#BEE1CE', accentSecondary: '#87C7B5',
+    marker: { x: 1330, y: 881 }, entrance: { x: 1330, y: 910 }, promptRadius: 76,
+  },
+];
+
 export function smoothPathD(points) {
   if (!points?.length) {
     return '';

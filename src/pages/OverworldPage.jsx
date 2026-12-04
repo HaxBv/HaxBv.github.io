@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { overworldAreas, overworldPaths, overworldWorld, smoothPathD } from '../data/overworld';
+import { homeLandmarks, overworldAreas, overworldPaths, overworldWorld, smoothPathD } from '../data/overworld';
 import { useLocale } from '../lib/locale';
 import { createOverworld } from '../lib/overworldEngine';
 import styles from './OverworldPage.module.css';
 
 const mapPathData = overworldPaths.map((path) => smoothPathD(path.points));
+const destinations = [...overworldAreas, ...homeLandmarks];
 
 function GateGlyph({ variant = 'star' }) {
   return (
@@ -14,6 +15,8 @@ function GateGlyph({ variant = 'star' }) {
       {variant === 'drop' ? (
         <path d="M12 2c4 4.8 7 8.1 7 12a7 7 0 0 1-14 0c0-3.9 3-7.2 7-12Z" />
       ) : null}
+      {variant === 'house' ? <path d="m2 11 10-9 10 9-2 2-2-2v10h-5v-6h-3v6H6V11l-2 2z" /> : null}
+      {variant === 'mail' ? <path d="M2 5h20v14H2zm2 2 8 6 8-6h-3l-5 4-5-4z" fillRule="evenodd" /> : null}
       {variant === 'star' ? (
         <path d="m12 2 2.4 7.1H22l-6.1 4.4 2.3 7.1-6.2-4.4-6.2 4.4 2.3-7.1L2 9.1h7.6Z" />
       ) : null}
@@ -51,7 +54,7 @@ function MouseIcon() {
   );
 }
 
-function OverworldDialog({ children, className = '', closeLabel, eyebrow, onClose, open, title }) {
+export function OverworldDialog({ children, className = '', closeLabel, eyebrow, onClose, open, title }) {
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -99,7 +102,7 @@ function OverworldDialog({ children, className = '', closeLabel, eyebrow, onClos
       <div className={styles.dialogShell}>
         <header className={styles.dialogHeader}>
           <div>
-            <p className={styles.dialogEyebrow}>{eyebrow}</p>
+            {eyebrow && <p className={styles.dialogEyebrow}>{eyebrow}</p>}
             <h2 className={styles.dialogTitle} id={titleId}>{title}</h2>
           </div>
           <button aria-label={closeLabel} className={styles.dialogClose} onClick={onClose} type="button">
@@ -112,7 +115,7 @@ function OverworldDialog({ children, className = '', closeLabel, eyebrow, onClos
   );
 }
 
-export function OverworldPage() {
+export function OverworldPage({ covered = false }) {
   const { t } = useLocale();
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
@@ -137,8 +140,8 @@ export function OverworldPage() {
   }, [handleAreaChange]);
 
   useEffect(() => {
-    engineRef.current?.setInputEnabled(!mapOpen && !controlsOpen);
-  }, [mapOpen, controlsOpen]);
+    engineRef.current?.setInputEnabled(!covered && !mapOpen && !controlsOpen);
+  }, [covered, mapOpen, controlsOpen]);
 
   const closeMap = useCallback(() => setMapOpen(false), []);
   const closeControls = useCallback(() => setControlsOpen(false), []);
@@ -178,8 +181,8 @@ export function OverworldPage() {
         <div className={styles.topRow}>
           <div className={styles.titleCard}>
             <p className={styles.kicker}>{t('Interactive portfolio')}</p>
-            <h1 className={styles.title} id="overworld-title">{t('Explore the worlds.')}</h1>
-            <p className={styles.subtitle}>{t('Walk to a glowing project gate to explore a world.')}</p>
+            <h1 className={styles.title} id="overworld-title">{t('The Fox Museum')}</h1>
+            <p className={styles.subtitle}>{t('Visit the house or follow the paths to the project worlds.')}</p>
             <p className={styles.location}>
               <span
                 aria-hidden="true"
@@ -199,10 +202,8 @@ export function OverworldPage() {
               <ControlsIcon />
               <span>{t('Controls')}</span>
             </button>
-            <Link className={`${styles.action} ${styles.portfolioAction}`} to="/portfolio">
-              <span>{t('Portfolio')}</span>
-              <span aria-hidden="true" className={styles.actionArrow}>↗</span>
-            </Link>
+            <Link className={styles.action} to="/about">{t('Jeremy’s house')}</Link>
+            <Link className={styles.action} to="/contact">{t('Mailbox')}</Link>
           </div>
         </div>
 
@@ -230,12 +231,12 @@ export function OverworldPage() {
                 <GateGlyph variant={activeArea.icon} />
               </span>
               <div className={styles.promptCopy}>
-                <p className={styles.promptKicker}>{t('Project gate')}</p>
-                <h2 className={styles.promptTitle}>{activeArea.title}</h2>
+                <p className={styles.promptKicker}>{t(activeArea.route ? 'The courtyard' : 'Project gate')}</p>
+                <h2 className={styles.promptTitle}>{t(activeArea.title)}</h2>
                 <p className={styles.promptLocation}>{t(activeArea.locationKey)}</p>
               </div>
-              <Link className={styles.promptLink} to={`/projects/${activeArea.projectSlug}`}>
-                {t('Enter Project')} <span aria-hidden="true">→</span>
+              <Link className={styles.promptLink} to={activeArea.route ?? `/projects/${activeArea.projectSlug}`}>
+                {t(activeArea.id === 'mail' ? 'Open mailbox' : activeArea.route ? 'Enter house' : 'Enter Project')}
               </Link>
             </div>
           ) : null}
@@ -273,13 +274,12 @@ export function OverworldPage() {
                     strokeWidth="70"
                   />
                 ))}
-                {overworldAreas.map((area) => (
+                {destinations.map((area) => (
                   <g key={area.id}>
                     <circle cx={area.marker.x} cy={area.marker.y} fill={area.accent} opacity="0.22" r="78" />
                     <circle cx={area.marker.x} cy={area.marker.y} fill={area.accent} r="37" stroke="#fff5d4" strokeWidth="8" />
                   </g>
                 ))}
-                <circle cx={overworldWorld.hub.x} cy={overworldWorld.hub.y} fill="#3d7767" r="19" />
               </svg>
               <span aria-hidden="true" className={styles.mapPlayer} style={playerMapPosition}>
                 <span />
@@ -287,14 +287,14 @@ export function OverworldPage() {
               <span className={styles.mapCompass} aria-hidden="true">N</span>
             </div>
             <p className={styles.mapNote}>
-              {t('Your position is marked in gold. Choose a gate below to walk there.')}
+              {t('Your position is marked in gold. Choose a destination to walk there.')}
             </p>
           </div>
 
           <div className={styles.destinationPanel}>
-            <p className={styles.destinationHeading}>{t('Project gates')}</p>
+            <p className={styles.destinationHeading}>{t('Destinations')}</p>
             <div className={styles.destinationList}>
-              {overworldAreas.map((area) => (
+              {destinations.map((area) => (
                 <button
                   className={styles.destination}
                   key={area.id}
@@ -306,7 +306,7 @@ export function OverworldPage() {
                     <GateGlyph variant={area.icon} />
                   </span>
                   <span className={styles.destinationCopy}>
-                    <strong>{area.title}</strong>
+                    <strong>{t(area.title)}</strong>
                     <small>{t(area.locationKey)}</small>
                   </span>
                   <span className={styles.destinationAction}>{t('Travel')}</span>
@@ -344,7 +344,7 @@ export function OverworldPage() {
           </article>
         </div>
         <div className={styles.dialogFooter}>
-          <Link className={styles.footerLink} to="/portfolio">{t('View the full portfolio')}</Link>
+          <Link className={styles.footerLink} onClick={closeControls} to="/projects">{t('Project worlds')}</Link>
           <button className={styles.footerButton} onClick={closeControls} type="button">
             {t('Start exploring')}
           </button>
