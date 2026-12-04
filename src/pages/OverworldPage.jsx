@@ -128,6 +128,7 @@ export function OverworldPage({ covered = false }) {
   const { t } = useLocale();
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
+  const portalLinkRef = useRef(null);
   const [activeArea, setActiveArea] = useState(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -139,7 +140,10 @@ export function OverworldPage({ covered = false }) {
   }, []);
 
   useEffect(() => {
-    const engine = createOverworld(canvasRef.current, { onAreaChange: handleAreaChange });
+    const engine = createOverworld(canvasRef.current, {
+      onAreaChange: handleAreaChange,
+      onPortalEnter: () => portalLinkRef.current?.click(),
+    });
     engineRef.current = engine;
 
     return () => {
@@ -245,7 +249,11 @@ export function OverworldPage({ covered = false }) {
                 <h2 className={styles.promptTitle}>{t(activeArea.title)}</h2>
                 <p className={styles.promptLocation}>{t(activeArea.locationKey)}</p>
               </div>
-              <Link className={styles.promptLink} to={activeArea.route ?? `/projects/${activeArea.projectSlug}`}>
+              <Link
+                className={styles.promptLink}
+                ref={activeArea.projectSlug ? portalLinkRef : undefined}
+                to={activeArea.route ?? `/projects/${activeArea.projectSlug}`}
+              >
                 {t(activeArea.id === 'mail' ? 'Open mailbox' : activeArea.route ? 'Enter house' : 'Enter Project')}
               </Link>
             </div>

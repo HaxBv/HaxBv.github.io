@@ -1,4 +1,31 @@
 export const roomBounds = { left: 660, top: 430, right: 1740, bottom: 1120 };
+const pavingColors = ['#92836c', '#a49678', '#b2a183', '#a3947d', '#baaa8b', '#8b8576', '#b8ab91'];
+let exteriorArt;
+
+export function loadExteriorArt() {
+  if (!exteriorArt) {
+    const sprites = { cottage: 'woodland-cottage', toy: 'toy-shop', cards: 'card-altar', ink: 'ink-pool' };
+    exteriorArt = Promise.all(Object.entries(sprites).map(async ([key, file]) => {
+      const sprite = new Image();
+      sprite.src = `${import.meta.env.BASE_URL}images/overworld/${file}.png`;
+      try {
+        await sprite.decode();
+        return [key, sprite];
+      } catch {
+        return [key, null];
+      }
+    })).then(Object.fromEntries);
+  }
+  return exteriorArt;
+}
+
+export function paintLandmark(ctx, sprite, x, baseY, width) {
+  const height = Math.round(width * sprite.height / sprite.width);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(sprite, Math.round(x - width / 2), Math.round(baseY - height), width, height);
+  ctx.restore();
+}
 
 function polygon(ctx, fill, points) {
   ctx.beginPath();
@@ -8,13 +35,58 @@ function polygon(ctx, fill, points) {
   ctx.fill();
 }
 
-export function paintHouse(ctx, x, y) {
+export function paintCourtyard(ctx, { x, y, radius }) {
+  ctx.save();
+  ctx.translate(x, y + 12);
+  ctx.scale(2, 2);
+  const halfWidth = radius / 2 + 5;
+  const halfHeight = radius * .38;
+
+  // Paint the low-res stonework one horizontal row at a time for stepped edges.
+  for (let row = -Math.ceil(halfHeight); row <= halfHeight + 5; row += 1) {
+    const distance = Math.min(1, Math.abs((row - 4) / (halfHeight + 3)));
+    const extent = Math.round(halfWidth * Math.sqrt(1 - distance * distance));
+    ctx.fillStyle = row > halfHeight - 4 ? '#665c52' : '#5d644e';
+    ctx.fillRect(-extent, row, extent * 2, 1);
+  }
+
+  for (let row = -Math.ceil(halfHeight); row <= halfHeight; row += 1) {
+    const distance = Math.min(1, Math.abs(row / halfHeight));
+    const extent = Math.round(halfWidth * Math.sqrt(1 - distance * distance));
+    const seam = Math.floor((row + 55) / 6);
+    const stoneRow = (row + 55) % 6;
+    const offset = seam % 2 ? 6 : 0;
+    for (let column = -extent + 2; column < extent - 1; column += 1) {
+      const stoneColumn = Math.floor((column + 84 + offset) / 12);
+      const stoneEdge = (column + 84 + offset) % 12;
+      const grain = Math.abs((row * 19 ^ column * 53) % 29);
+      const slab = Math.abs((seam * 83 ^ stoneColumn * 47) % pavingColors.length);
+      if (stoneRow === 0 || stoneEdge === 0) {
+        ctx.fillStyle = grain < 5 ? '#6c7352' : '#827360';
+      } else if (stoneRow === 1 && stoneEdge > 1 && grain > 4) {
+        ctx.fillStyle = '#c8b79a';
+      } else {
+        ctx.fillStyle = grain < 2 ? '#8e8269' : pavingColors[slab];
+      }
+      ctx.fillRect(column, row, 1, 1);
+    }
+  }
+  ctx.restore();
+}
+
+export function paintHouse(ctx, x, y, cottage) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.fillStyle = '#76533a46';
+  ctx.fillStyle = '#42342654';
   ctx.beginPath();
-  ctx.ellipse(0, 6, 112, 28, 0, 0, Math.PI * 2);
+  ctx.ellipse(4, 0, 128, 23, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  if (cottage) {
+    paintLandmark(ctx, cottage, 0, 10, 282);
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = '#cb9566';
   ctx.fillRect(-82, -103, 164, 111);
   ctx.fillStyle = '#f4d6a2';
@@ -39,17 +111,32 @@ export function paintHouse(ctx, x, y) {
 }
 
 export function paintMailbox(ctx, x, y) {
-  ctx.fillStyle = '#74513e';
-  ctx.fillRect(x - 4, y - 23, 8, 28);
-  ctx.fillStyle = '#476d62';
-  ctx.beginPath();
-  ctx.roundRect(x - 23, y - 43, 46, 25, [12, 12, 3, 3]);
-  ctx.fill();
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(2, 2);
+  ctx.fillStyle = '#313d3880';
+  ctx.fillRect(-8, 0, 19, 4);
+  ctx.fillStyle = '#4c322b';
+  ctx.fillRect(-3, -12, 5, 15);
+  ctx.fillStyle = '#a6724f';
+  ctx.fillRect(-2, -11, 2, 13);
+  ctx.fillStyle = '#273834';
+  ctx.fillRect(-12, -18, 24, 10);
+  ctx.fillRect(-10, -21, 20, 3);
+  ctx.fillStyle = '#3d6c63';
+  ctx.fillRect(-11, -18, 20, 8);
+  ctx.fillStyle = '#7aab90';
+  ctx.fillRect(-9, -20, 17, 2);
+  ctx.fillStyle = '#243e38';
+  ctx.fillRect(-7, -16, 12, 2);
   ctx.fillStyle = '#f3d6a2';
-  ctx.fillRect(x - 12, y - 34, 24, 3);
-  ctx.fillStyle = '#c86154';
-  ctx.fillRect(x + 18, y - 49, 5, 18);
-  ctx.fillRect(x + 18, y - 49, 13, 6);
+  ctx.fillRect(-6, -16, 9, 1);
+  ctx.fillStyle = '#cb654e';
+  ctx.fillRect(10, -25, 2, 13);
+  ctx.fillRect(10, -25, 7, 4);
+  ctx.fillStyle = '#ed9471';
+  ctx.fillRect(11, -25, 6, 1);
+  ctx.restore();
 }
 
 export function paintExhibition(world, room) {

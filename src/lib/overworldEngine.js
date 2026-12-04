@@ -1,6 +1,9 @@
 import { homeLandmarks, overworldAreas, overworldPaths, overworldWorld, smoothPathD } from '../data/overworld';
 import { prefersReducedMotion } from './motion';
-import { paintExhibition, paintHouse, paintMailbox, roomBounds } from './museumScenery';
+import { loadExteriorArt, paintCourtyard, paintExhibition, paintHouse, paintLandmark, paintMailbox, roomBounds } from './museumScenery';
+import { activePortalContains, createProjectPortals, drawProjectPortals } from './projectPortals';
+import { drawFox } from './overworldFox';
+import { forestPaletteCount, paintGround, paintPaths, paintPond, paintShrub, paintTree, paintUnderstory } from './overworldTerrain';
 
 const TAU = Math.PI * 2;
 const WORLD = overworldWorld;
@@ -8,12 +11,6 @@ const CELL_SIZE = 32;
 const PLAYER_RADIUS = 15;
 const WALK_SPEED = 225;
 const POSITION_KEY = 'haxbv-overworld-position';
-const TREE_COLORS = [
-  ['#365f45', '#477a58', '#5f916c'],
-  ['#2e5a43', '#3f7252', '#568a63'],
-  ['#426c48', '#57885b', '#72a272'],
-  ['#365a3d', '#4a774c', '#649261'],
-];
 const FLOWER_COLORS = ['#f5d98d', '#f2a6b8', '#f5eee0', '#b7a6df', '#f2b274'];
 const LEAF_COLORS = ['#c9804d', '#d8a45c', '#a86c4e', '#7d9a5b'];
 
@@ -116,7 +113,7 @@ function buildScene() {
   ];
   const inkPool = { x: 1220, y: 1460, radiusX: 174, radiusY: 104, rotation: 0.05 };
   const obstacles = [
-    { type: 'rect', x: 1118, y: 708, width: 164, height: 111 },
+    { type: 'rect', x: 1087, y: 665, width: 226, height: 154 },
     { type: 'rect', x: shop.x - shop.width / 2, y: 448, width: shop.width, height: 288 },
     { type: 'circle', x: arena.x, y: arena.y, radius: arena.radius },
     { type: 'circle', x: inkPool.x - 98, y: inkPool.y, radius: 88 },
@@ -143,9 +140,9 @@ function buildScene() {
   const flowers = [];
   const tufts = [];
   const signs = [
-    { x: 668, y: 776, area: overworldAreas[0], rotation: -0.035 },
-    { x: 1738, y: 792, area: overworldAreas[1], rotation: 0.04 },
-    { x: 1352, y: 1306, area: overworldAreas[2], rotation: -0.03 },
+    { x: 668, y: 776, area: overworldAreas[0] },
+    { x: 1738, y: 792, area: overworldAreas[1] },
+    { x: 1352, y: 1306, area: overworldAreas[2] },
   ];
 
   function nearReservedZone(x, y, margin = 0) {
@@ -172,7 +169,7 @@ function buildScene() {
         x,
         y,
         scale,
-        palette: Math.floor(random() * TREE_COLORS.length),
+        palette: Math.floor(random() * forestPaletteCount),
         seed: random() * 1000,
       });
       obstacles.push({ type: 'circle', x, y: y - 6, radius: 18 + scale * 8 });
@@ -191,7 +188,7 @@ function buildScene() {
       x,
       y,
       scale: 0.45 + random() * 0.55,
-      palette: Math.floor(random() * TREE_COLORS.length),
+      palette: Math.floor(random() * forestPaletteCount),
     });
   }
 
@@ -266,190 +263,6 @@ function buildScene() {
     leaves,
     obstacles,
   };
-}
-
-function drawGround(ctx) {
-  const gradient = ctx.createLinearGradient(0, 0, WORLD.width, WORLD.height);
-  gradient.addColorStop(0, '#cfdfac');
-  gradient.addColorStop(0.48, '#bdd39b');
-  gradient.addColorStop(1, '#aec78f');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, WORLD.width, WORLD.height);
-
-  const light = ctx.createRadialGradient(1220, 760, 80, 1220, 760, 1120);
-  light.addColorStop(0, 'rgba(255, 250, 214, 0.24)');
-  light.addColorStop(0.55, 'rgba(247, 240, 195, 0.05)');
-  light.addColorStop(1, 'rgba(74, 103, 72, 0.14)');
-  ctx.fillStyle = light;
-  ctx.fillRect(0, 0, WORLD.width, WORLD.height);
-
-  const random = mulberry32(6119);
-  const patchColors = ['rgba(95, 128, 77, 0.12)', 'rgba(241, 235, 188, 0.14)', 'rgba(89, 116, 74, 0.08)', 'rgba(255, 247, 200, 0.09)'];
-
-  for (let index = 0; index < 40; index += 1) {
-    ctx.fillStyle = patchColors[index % patchColors.length];
-    ellipsePath(
-      ctx,
-      random() * WORLD.width,
-      random() * WORLD.height,
-      100 + random() * 260,
-      60 + random() * 170,
-      random() * TAU,
-    );
-    ctx.fill();
-  }
-
-  ctx.strokeStyle = 'rgba(91, 126, 77, 0.25)';
-  ctx.lineWidth = 1.4;
-
-  for (let index = 0; index < 42; index += 1) {
-    const x = random() * WORLD.width;
-    const y = random() * WORLD.height;
-    ctx.beginPath();
-    ctx.moveTo(x - 42, y);
-    ctx.quadraticCurveTo(x, y - 10, x + 42, y);
-    ctx.stroke();
-  }
-}
-
-function drawPaths(ctx) {
-  ctx.save();
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  overworldPaths.forEach((path) => {
-    const pathShape = new Path2D(smoothPathD(path.points));
-    ctx.strokeStyle = 'rgba(70, 75, 53, 0.15)';
-    ctx.lineWidth = 124;
-    ctx.stroke(pathShape);
-    ctx.strokeStyle = '#c6ae81';
-    ctx.lineWidth = 116;
-    ctx.stroke(pathShape);
-    ctx.strokeStyle = '#f2e4bd';
-    ctx.lineWidth = 102;
-    ctx.stroke(pathShape);
-    ctx.strokeStyle = 'rgba(255, 251, 232, 0.5)';
-    ctx.lineWidth = 76;
-    ctx.stroke(pathShape);
-    ctx.setLineDash([2, 27]);
-    ctx.lineDashOffset = 8;
-    ctx.strokeStyle = 'rgba(153, 126, 85, 0.34)';
-    ctx.lineWidth = 4;
-    ctx.stroke(pathShape);
-    ctx.setLineDash([]);
-  });
-
-  ctx.restore();
-}
-
-function drawHub(ctx) {
-  const { x, y, radius } = WORLD.hub;
-  ctx.save();
-  ctx.fillStyle = 'rgba(73, 88, 56, 0.17)';
-  ellipsePath(ctx, x + 5, y + 12, radius + 10, radius * 0.94);
-  ctx.fill();
-
-  const gradient = ctx.createRadialGradient(x - 35, y - 45, 20, x, y, radius);
-  gradient.addColorStop(0, '#fff5d6');
-  gradient.addColorStop(0.7, '#efdfb1');
-  gradient.addColorStop(1, '#d9c491');
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, TAU);
-  ctx.fill();
-  ctx.strokeStyle = '#b59b6b';
-  ctx.lineWidth = 7;
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(x, y, radius - 12, 0, TAU);
-  ctx.stroke();
-
-  ctx.strokeStyle = 'rgba(143, 120, 77, 0.32)';
-  ctx.lineWidth = 2;
-
-  for (let index = 0; index < 12; index += 1) {
-    const angle = index * TAU / 12;
-    ctx.beginPath();
-    ctx.moveTo(x + Math.cos(angle) * 34, y + Math.sin(angle) * 34);
-    ctx.lineTo(x + Math.cos(angle) * (radius - 24), y + Math.sin(angle) * (radius - 24));
-    ctx.stroke();
-  }
-
-  ctx.fillStyle = 'rgba(51, 106, 90, 0.18)';
-  ctx.beginPath();
-  ctx.arc(x, y, 46, 0, TAU);
-  ctx.fill();
-  starPath(ctx, x, y, 35, 16);
-  ctx.fillStyle = '#d6a746';
-  ctx.fill();
-  ctx.strokeStyle = '#957034';
-  ctx.lineWidth = 2.2;
-  ctx.stroke();
-
-  starPath(ctx, x, y, 16, 6);
-  ctx.fillStyle = '#3d7767';
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawPond(ctx, pond, index) {
-  ctx.save();
-  ctx.fillStyle = 'rgba(63, 82, 63, 0.18)';
-  ellipsePath(ctx, pond.x + 8, pond.y + 12, pond.radiusX + 14, pond.radiusY + 10, pond.rotation);
-  ctx.fill();
-  ctx.fillStyle = '#88a379';
-  ellipsePath(ctx, pond.x, pond.y, pond.radiusX + 9, pond.radiusY + 7, pond.rotation);
-  ctx.fill();
-
-  const water = ctx.createRadialGradient(pond.x - 45, pond.y - 30, 8, pond.x, pond.y, pond.radiusX);
-  water.addColorStop(0, '#a8d5c3');
-  water.addColorStop(0.55, '#72b1a0');
-  water.addColorStop(1, '#4b8981');
-  ctx.fillStyle = water;
-  ellipsePath(ctx, pond.x, pond.y, pond.radiusX, pond.radiusY, pond.rotation);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(240, 252, 223, 0.5)';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.ellipse(pond.x - 22, pond.y - 20, pond.radiusX * 0.42, pond.radiusY * 0.27, pond.rotation, 0.2, 2.8);
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(48, 104, 94, 0.48)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(pond.x + 34, pond.y + 16, pond.radiusX * 0.4, pond.radiusY * 0.23, pond.rotation, 3.2, 5.7);
-  ctx.stroke();
-
-  const random = mulberry32(700 + index * 31);
-
-  for (let pad = 0; pad < 6; pad += 1) {
-    const angle = random() * TAU;
-    const distance = random() * 0.76;
-    const padX = pond.x + Math.cos(angle) * pond.radiusX * distance;
-    const padY = pond.y + Math.sin(angle) * pond.radiusY * distance;
-    ctx.fillStyle = pad % 2 ? '#5c9470' : '#75a87b';
-    ellipsePath(ctx, padX, padY, 10 + random() * 9, 4 + random() * 3, random() * TAU);
-    ctx.fill();
-  }
-
-  ctx.strokeStyle = '#547857';
-  ctx.lineWidth = 2;
-
-  for (let reed = 0; reed < 7; reed += 1) {
-    const angle = -0.8 + reed * 0.24 + random() * 0.15;
-    const reedX = pond.x + Math.cos(angle) * (pond.radiusX + 3);
-    const reedY = pond.y + Math.sin(angle) * (pond.radiusY + 3);
-    ctx.beginPath();
-    ctx.moveTo(reedX, reedY + 8);
-    ctx.quadraticCurveTo(reedX + 4, reedY - 8, reedX - 1, reedY - 23 - random() * 14);
-    ctx.stroke();
-    ctx.fillStyle = '#8a7552';
-    ellipsePath(ctx, reedX - 1, reedY - 28 - random() * 11, 2.6, 6.5, -0.14);
-    ctx.fill();
-  }
-
-  ctx.restore();
 }
 
 function drawToyShop(ctx) {
@@ -865,149 +678,6 @@ function drawInkClearing(ctx, scene) {
   ctx.restore();
 }
 
-function drawTree(ctx, tree) {
-  const palette = TREE_COLORS[tree.palette];
-  const height = 70 * tree.scale;
-  const random = mulberry32(tree.seed);
-  ctx.save();
-  ctx.translate(tree.x, tree.y);
-
-  ctx.fillStyle = 'rgba(52, 65, 43, 0.2)';
-  ellipsePath(ctx, 9, 7, 34 * tree.scale, 11 * tree.scale);
-  ctx.fill();
-
-  ctx.strokeStyle = '#675340';
-  ctx.lineWidth = 9 * tree.scale;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.quadraticCurveTo(-3 * tree.scale, -height * 0.34, 1 * tree.scale, -height * 0.72);
-  ctx.stroke();
-  ctx.strokeStyle = '#8a6b4d';
-  ctx.lineWidth = 3.2 * tree.scale;
-  ctx.beginPath();
-  ctx.moveTo(-1, 0);
-  ctx.quadraticCurveTo(-5 * tree.scale, -height * 0.32, 0, -height * 0.65);
-  ctx.stroke();
-  ctx.lineCap = 'butt';
-
-  const blobs = [
-    [-24, -height * 0.68, 28],
-    [20, -height * 0.72, 27],
-    [-3, -height * 0.92, 32],
-    [4, -height * 0.55, 24],
-    [-31, -height * 0.9, 18],
-    [31, -height * 0.54, 18],
-  ];
-
-  blobs.forEach(([blobX, blobY, radius], index) => {
-    const jitterX = (random() - 0.5) * 12;
-    const jitterY = (random() - 0.5) * 10;
-    ctx.fillStyle = palette[index % palette.length];
-    ctx.beginPath();
-    ctx.arc(blobX * tree.scale + jitterX * tree.scale, blobY + jitterY * tree.scale, radius * tree.scale, 0, TAU);
-    ctx.fill();
-  });
-
-  ctx.fillStyle = 'rgba(240, 245, 198, 0.2)';
-  ctx.beginPath();
-  ctx.arc(-7 * tree.scale, -height * 0.86, 14 * tree.scale, 0, TAU);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(32, 75, 51, 0.18)';
-  ctx.beginPath();
-  ctx.arc(15 * tree.scale, -height * 0.59, 18 * tree.scale, 0, TAU);
-  ctx.fill();
-
-  ctx.restore();
-}
-
-function drawShrub(ctx, shrub) {
-  const palette = TREE_COLORS[shrub.palette];
-  ctx.save();
-  ctx.translate(shrub.x, shrub.y);
-  ctx.fillStyle = 'rgba(50, 61, 42, 0.18)';
-  ellipsePath(ctx, 3, 3, 18 * shrub.scale, 6 * shrub.scale);
-  ctx.fill();
-  ctx.fillStyle = palette[1];
-  ctx.beginPath();
-  ctx.arc(-8 * shrub.scale, -7 * shrub.scale, 10 * shrub.scale, 0, TAU);
-  ctx.arc(3 * shrub.scale, -10 * shrub.scale, 13 * shrub.scale, 0, TAU);
-  ctx.arc(12 * shrub.scale, -5 * shrub.scale, 9 * shrub.scale, 0, TAU);
-  ctx.fill();
-  ctx.fillStyle = palette[2];
-  ctx.beginPath();
-  ctx.arc(-1 * shrub.scale, -15 * shrub.scale, 5 * shrub.scale, 0, TAU);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawRock(ctx, rock) {
-  ctx.save();
-  ctx.translate(rock.x, rock.y);
-  ctx.fillStyle = 'rgba(60, 62, 47, 0.18)';
-  ellipsePath(ctx, 3, 4, 13 * rock.scale, 5 * rock.scale);
-  ctx.fill();
-  ctx.fillStyle = rock.tone > 0.5 ? '#949587' : '#a2a092';
-  ctx.beginPath();
-  ctx.moveTo(-12 * rock.scale, 0);
-  ctx.lineTo(-7 * rock.scale, -12 * rock.scale);
-  ctx.lineTo(5 * rock.scale, -15 * rock.scale);
-  ctx.lineTo(13 * rock.scale, -5 * rock.scale);
-  ctx.lineTo(11 * rock.scale, 2 * rock.scale);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = 'rgba(241, 235, 203, 0.4)';
-  ctx.beginPath();
-  ctx.moveTo(-5 * rock.scale, -10 * rock.scale);
-  ctx.lineTo(4 * rock.scale, -13 * rock.scale);
-  ctx.lineTo(8 * rock.scale, -8 * rock.scale);
-  ctx.lineTo(-2 * rock.scale, -6 * rock.scale);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawTuft(ctx, tuft) {
-  ctx.save();
-  ctx.translate(tuft.x, tuft.y);
-  ctx.strokeStyle = tuft.tone > 0.5 ? 'rgba(82, 120, 71, 0.48)' : 'rgba(101, 136, 83, 0.4)';
-  ctx.lineWidth = 1.1;
-  ctx.beginPath();
-  ctx.moveTo(-5 * tuft.scale, 1);
-  ctx.quadraticCurveTo(-6 * tuft.scale, -5 * tuft.scale, -8 * tuft.scale, -9 * tuft.scale);
-  ctx.moveTo(0, 1);
-  ctx.quadraticCurveTo(0, -5 * tuft.scale, -1, -11 * tuft.scale);
-  ctx.moveTo(5 * tuft.scale, 1);
-  ctx.quadraticCurveTo(7 * tuft.scale, -4 * tuft.scale, 9 * tuft.scale, -7 * tuft.scale);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawFlower(ctx, flower) {
-  ctx.save();
-  ctx.translate(flower.x, flower.y);
-  ctx.strokeStyle = 'rgba(75, 113, 62, 0.64)';
-  ctx.lineWidth = 1.1;
-  ctx.beginPath();
-  ctx.moveTo(0, 2);
-  ctx.quadraticCurveTo(-2, -5 * flower.scale, 1, -10 * flower.scale);
-  ctx.stroke();
-  ctx.fillStyle = flower.color;
-
-  for (let petal = 0; petal < flower.petals; petal += 1) {
-    const angle = petal * TAU / flower.petals;
-    ctx.beginPath();
-    ctx.arc(Math.cos(angle) * 3 * flower.scale, -10 * flower.scale + Math.sin(angle) * 3 * flower.scale, 2.2 * flower.scale, 0, TAU);
-    ctx.fill();
-  }
-
-  ctx.fillStyle = '#f1c45e';
-  ctx.beginPath();
-  ctx.arc(1, -10 * flower.scale, 1.5 * flower.scale, 0, TAU);
-  ctx.fill();
-  ctx.restore();
-}
-
 function drawAreaIcon(ctx, variant, x, y, size, color) {
   ctx.save();
   ctx.translate(x, y);
@@ -1041,75 +711,57 @@ function drawSign(ctx, sign) {
   const { area } = sign;
   ctx.save();
   ctx.translate(sign.x, sign.y);
-  ctx.rotate(sign.rotation);
-  ctx.fillStyle = 'rgba(49, 49, 34, 0.2)';
-  ellipsePath(ctx, 5, 8, 78, 10);
-  ctx.fill();
-  ctx.strokeStyle = '#755737';
-  ctx.lineWidth = 8;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(0, 8);
-  ctx.lineTo(0, -70);
-  ctx.stroke();
-  ctx.lineCap = 'butt';
-
-  const boardWidth = 191;
-  roundedRect(ctx, -boardWidth / 2, -68, boardWidth, 57, 8);
-  ctx.fillStyle = '#684d31';
-  ctx.fill();
-  ctx.strokeStyle = '#4f3822';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  roundedRect(ctx, -boardWidth / 2 + 4, -64, boardWidth - 8, 49, 5);
-  ctx.fillStyle = '#f6e5bb';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(126, 88, 50, 0.36)';
-  ctx.lineWidth = 1.3;
-  ctx.stroke();
-
+  ctx.fillStyle = '#2c383462';
+  ctx.fillRect(-11, 2, 30, 7);
+  ctx.fillStyle = '#3e3029';
+  ctx.fillRect(-5, -45, 10, 51);
+  ctx.fillStyle = '#8e6445';
+  ctx.fillRect(-4, -43, 4, 46);
+  ctx.fillStyle = '#312b28';
+  ctx.fillRect(-94, -61, 188, 43);
+  ctx.fillRect(-90, -65, 180, 51);
+  ctx.fillStyle = '#895d3e';
+  ctx.fillRect(-90, -60, 180, 40);
+  ctx.fillStyle = '#c08c55';
+  ctx.fillRect(-90, -60, 180, 3);
+  ctx.fillStyle = '#46332b';
+  ctx.fillRect(-85, -55, 170, 30);
   ctx.fillStyle = area.accent;
-  ctx.beginPath();
-  ctx.arc(-boardWidth / 2 + 25, -40, 17, 0, TAU);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 247, 215, 0.82)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  drawAreaIcon(ctx, area.icon, -boardWidth / 2 + 25, -40, 8.5, 'rgba(255, 249, 224, 0.94)');
+  ctx.fillRect(-82, -52, 24, 24);
+  drawAreaIcon(ctx, area.icon, -70, -40, 7, '#372933');
 
-  ctx.fillStyle = '#4a3929';
+  ctx.fillStyle = '#f4deb5';
   ctx.font = '700 12px "Trebuchet MS", "Segoe UI", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   const title = area.title.length > 20 ? area.title.replace('Apocalypse Morphosis', 'Apocalypse Morph.') : area.title;
-  ctx.fillText(title, -boardWidth / 2 + 49, -42);
-  ctx.fillStyle = '#7d6a4f';
-  ctx.font = '600 8px "Trebuchet MS", "Segoe UI", sans-serif';
-  ctx.fillText('PORTAL', -boardWidth / 2 + 49, -27);
+  ctx.fillText(title, -53, -40, 134);
 
   ctx.restore();
 }
 
-function paintWorld(scene) {
+function paintWorld(scene, art = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = WORLD.width;
   canvas.height = WORLD.height;
   const ctx = canvas.getContext('2d');
 
-  drawGround(ctx);
-  drawPaths(ctx);
-  scene.ponds.forEach((pond, index) => drawPond(ctx, pond, index));
-  drawHub(ctx);
-  paintHouse(ctx, homeLandmarks[0].marker.x, homeLandmarks[0].marker.y);
+  paintGround(ctx, WORLD);
+  paintPaths(ctx, WORLD, overworldPaths, smoothPathD);
+  paintUnderstory(ctx, scene);
+  scene.shrubs.forEach((shrub) => paintShrub(ctx, shrub));
+  scene.ponds.forEach((pond) => paintPond(ctx, pond));
+  paintCourtyard(ctx, WORLD.hub);
+  paintHouse(ctx, homeLandmarks[0].marker.x, homeLandmarks[0].marker.y, art.cottage);
   paintMailbox(ctx, homeLandmarks[1].marker.x, homeLandmarks[1].marker.y);
-  drawToyShop(ctx);
-  drawCardArena(ctx);
-  drawInkClearing(ctx, scene);
-  scene.tufts.forEach((tuft) => drawTuft(ctx, tuft));
-  scene.flowers.forEach((flower) => drawFlower(ctx, flower));
-  scene.rocks.forEach((rock) => drawRock(ctx, rock));
-  scene.shrubs.forEach((shrub) => drawShrub(ctx, shrub));
-  [...scene.trees].sort((a, b) => a.y - b.y).forEach((tree) => drawTree(ctx, tree));
+  if (art.toy) paintLandmark(ctx, art.toy, overworldAreas[0].marker.x, 742, 360);
+  else drawToyShop(ctx);
+  if (art.cards) paintLandmark(ctx, art.cards, overworldAreas[1].marker.x, 856, 376);
+  else drawCardArena(ctx);
+  if (art.ink) paintLandmark(ctx, art.ink, scene.inkPool.x, 1581, 446);
+  else drawInkClearing(ctx, scene);
+  ctx.imageSmoothingEnabled = false;
+  [...scene.trees].sort((a, b) => a.y - b.y).forEach((tree) => paintTree(ctx, tree));
   scene.signs.forEach((sign) => drawSign(ctx, sign));
 
   const edgeShade = ctx.createRadialGradient(
@@ -1222,249 +874,6 @@ function drawDestination(ctx, player, time, reduced) {
   ctx.lineTo(player.destination.x - 4, player.destination.y - 11);
   ctx.closePath();
   ctx.fill();
-  ctx.restore();
-}
-
-export function drawFox(ctx, player, time, reduced, resting = null) {
-  const walking = player.moving;
-  const stride = walking && !reduced ? Math.sin(player.walkPhase) : 0;
-  const bob = walking && !reduced ? Math.abs(Math.sin(player.walkPhase)) * 1.8 : 0;
-  const sleep = resting?.sleep ?? 0;
-  const tailSway = reduced ? 0 : Math.sin(time * 0.0022 + player.walkPhase * 0.22) * (resting ? 2 * (1 - sleep) : 4);
-  const earTwitch = reduced ? 0 : Math.sin(time * 0.001 - 0.7) * 0.9;
-  const flip = player.facingX < 0 ? -1 : 1;
-
-  ctx.save();
-  ctx.translate(player.x, player.y);
-  ctx.fillStyle = 'rgba(52, 52, 42, 0.25)';
-  ellipsePath(ctx, 1, 3, 24, 7);
-  ctx.fill();
-  ctx.scale(flip, 1);
-
-  const tail = ctx.createLinearGradient(-83, -41, -9, -22);
-  tail.addColorStop(0, '#dc8a50');
-  tail.addColorStop(0.56, '#df854b');
-  tail.addColorStop(1, '#a94e31');
-  ctx.fillStyle = tail;
-  ctx.beginPath();
-  ctx.moveTo(-12, -20);
-  ctx.bezierCurveTo(-40, 0, -78, -8 + tailSway, -86, -28 + tailSway);
-  ctx.quadraticCurveTo(-91, -39 + tailSway, -77, -55 + tailSway);
-  ctx.lineTo(-78, -47 + tailSway);
-  ctx.quadraticCurveTo(-67, -52 + tailSway, -57, -49 + tailSway);
-  ctx.lineTo(-62, -44 + tailSway);
-  ctx.bezierCurveTo(-40, -50, -36, -21, -15, -32);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#f7dfbb';
-  ctx.beginPath();
-  ctx.moveTo(-86, -28 + tailSway);
-  ctx.quadraticCurveTo(-91, -39 + tailSway, -77, -55 + tailSway);
-  ctx.lineTo(-78, -47 + tailSway);
-  ctx.quadraticCurveTo(-68, -51 + tailSway, -59, -49 + tailSway);
-  ctx.lineTo(-68, -38 + tailSway);
-  ctx.lineTo(-59, -37 + tailSway);
-  ctx.lineTo(-66, -31 + tailSway);
-  ctx.lineTo(-55, -21 + tailSway);
-  ctx.lineTo(-64, -22 + tailSway);
-  ctx.lineTo(-59, -15 + tailSway);
-  ctx.quadraticCurveTo(-81, -16 + tailSway, -86, -28 + tailSway);
-  ctx.fill();
-  ctx.strokeStyle = '#a750345e';
-  ctx.lineWidth = 1.4;
-  for (const [x, y] of [[-64, -40], [-53, -41], [-50, -27], [-38, -23]]) {
-    ctx.beginPath();
-    ctx.moveTo(x, y + tailSway * 0.55);
-    ctx.quadraticCurveTo(x + 4, y + 2 + tailSway * 0.55, x + 8, y + 6);
-    ctx.stroke();
-  }
-
-  ctx.save();
-  if (resting) {
-    const breath = reduced ? 0 : Math.sin(time / (560 + 440 * sleep)) * .012;
-    ctx.translate(0, 6 + sleep * 2);
-    ctx.scale(1 + .13 * sleep, 1 - .39 * sleep + breath);
-  } else {
-    ctx.translate(0, -bob);
-  }
-  ctx.strokeStyle = '#8c452c';
-  ctx.lineWidth = 5;
-  ctx.lineCap = 'round';
-  const frontStep = stride * 4;
-  const backStep = stride * -4;
-  if (!resting) {
-    ctx.beginPath();
-    ctx.moveTo(-8, -12);
-    ctx.lineTo(-8 + backStep, -1);
-    ctx.moveTo(7, -12);
-    ctx.lineTo(7 + frontStep, -1);
-    ctx.stroke();
-    ctx.strokeStyle = '#d97647';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(-13, -12);
-    ctx.lineTo(-13 - backStep * 0.5, -2);
-    ctx.moveTo(12, -13);
-    ctx.lineTo(12 - frontStep * 0.5, -2);
-    ctx.stroke();
-  }
-  ctx.lineCap = 'butt';
-
-  const body = ctx.createLinearGradient(-15, -52, 15, -16);
-  body.addColorStop(0, '#e38954');
-  body.addColorStop(1, '#c66438');
-  ctx.fillStyle = body;
-  ellipsePath(ctx, 0, -29, 19, 23, -0.12);
-  ctx.fill();
-  if (resting) {
-    ctx.fillStyle = '#8f452e';
-    ellipsePath(ctx, 10, -7, 12, 4.5, -0.04);
-    ctx.fill();
-    ctx.fillStyle = '#cb7043';
-    ellipsePath(ctx, -10, -13, 15, 12, -0.22);
-    ctx.fill();
-    ctx.fillStyle = '#df8b54';
-    ellipsePath(ctx, 0, -6, 12, 4.7, 0.05);
-    ctx.fill();
-  }
-
-  ctx.fillStyle = '#f2d2a4';
-  ctx.beginPath();
-  ctx.moveTo(5, -42);
-  ctx.quadraticCurveTo(18, -41, 17, -29);
-  ctx.lineTo(20, -31);
-  ctx.lineTo(17, -24);
-  ctx.lineTo(19, -24);
-  ctx.quadraticCurveTo(14, -17, 10, -14);
-  ctx.lineTo(10, -19);
-  ctx.lineTo(6, -15);
-  ctx.lineTo(6, -20);
-  ctx.lineTo(2, -18);
-  ctx.quadraticCurveTo(-1, -32, 5, -42);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = '#795038';
-  ctx.lineWidth = 3.4;
-  ctx.beginPath();
-  ctx.moveTo(-13, -39);
-  ctx.lineTo(7, -22);
-  ctx.stroke();
-  ctx.fillStyle = '#8c6846';
-  roundedRect(ctx, -19, -27, 13, 12, 3);
-  ctx.fill();
-  ctx.strokeStyle = '#61452f';
-  ctx.lineWidth = 1.4;
-  ctx.stroke();
-
-  ctx.fillStyle = '#9a2737';
-  roundedRect(ctx, -9, -47, 22, 8, 4);
-  ctx.fill();
-  ctx.strokeStyle = '#6c2634';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-  ctx.fillStyle = '#c83b46';
-  ctx.beginPath();
-  ctx.moveTo(-6, -45);
-  ctx.quadraticCurveTo(-24, -48 + tailSway * 0.2, -29, -37 + tailSway * 0.2);
-  ctx.lineTo(-24, -35 + tailSway * 0.2);
-  ctx.quadraticCurveTo(-18, -43, -4, -41);
-  ctx.closePath();
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(-5, -43);
-  ctx.quadraticCurveTo(6, -46, 17, -42);
-  ctx.lineTo(9, -29);
-  ctx.quadraticCurveTo(1, -31, -5, -43);
-  ctx.fill();
-  ctx.strokeStyle = '#ff9582';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(0, -38);
-  ctx.lineTo(8, -33);
-  ctx.lineTo(13, -39);
-  ctx.stroke();
-
-  ctx.save();
-  ctx.translate(8 + 8 * sleep, -52 + earTwitch * 0.2 + 17 * sleep);
-  if (resting) {
-    ctx.scale(resting.gaze, 1);
-    ctx.rotate(-.08 + .33 * sleep);
-  }
-  ctx.fillStyle = '#c86136';
-  ctx.beginPath();
-  ctx.moveTo(-14, 3);
-  ctx.lineTo(-17, -18);
-  ctx.quadraticCurveTo(-5, -11, 4, -1);
-  ctx.closePath();
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(3, -2);
-  ctx.lineTo(12, -20);
-  ctx.quadraticCurveTo(19, -8, 17, 5);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#a94f30';
-  ctx.beginPath();
-  ctx.moveTo(-12, -11);
-  ctx.lineTo(-8, -1);
-  ctx.lineTo(-4, -5);
-  ctx.closePath();
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(10, -11);
-  ctx.lineTo(9, -1);
-  ctx.lineTo(14, -3);
-  ctx.closePath();
-  ctx.fill();
-
-  const head = ctx.createRadialGradient(1, -12, 2, 9, 0, 24);
-  head.addColorStop(0, '#ec9760');
-  head.addColorStop(1, '#c65d34');
-  ctx.fillStyle = head;
-  ctx.beginPath();
-  ctx.arc(8, 0, 17.5, 0, TAU);
-  ctx.fill();
-
-  ctx.fillStyle = '#f8dfbd';
-  ctx.beginPath();
-  ctx.moveTo(-4, -2);
-  ctx.quadraticCurveTo(7, 1, 21, -2);
-  ctx.quadraticCurveTo(34, 0, 28, 10);
-  ctx.quadraticCurveTo(24, 15, 11, 16);
-  ctx.lineTo(2, 16);
-  ctx.lineTo(4, 13);
-  ctx.lineTo(-5, 13);
-  ctx.lineTo(-2, 9);
-  ctx.lineTo(-9, 8);
-  ctx.lineTo(-5, 5);
-  ctx.lineTo(-10, 3);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#3c2a2b';
-  ellipsePath(ctx, 28, 1, 3.8, 2.8, 0.2);
-  ctx.fill();
-  if (resting && (sleep > .56 || resting.blink)) {
-    ctx.strokeStyle = '#2d2124';
-    ctx.lineWidth = 1.35;
-    ctx.beginPath();
-    ctx.moveTo(4, -4);
-    ctx.quadraticCurveTo(7, -1.3, 10, -4);
-    ctx.stroke();
-  } else {
-    ctx.fillStyle = '#2d2124';
-    ellipsePath(ctx, 7, -4, 2.2, 2.8);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 246, 220, 0.9)';
-    ctx.beginPath();
-    ctx.arc(6.4, -5.2, 0.7, 0, TAU);
-    ctx.fill();
-  }
-  ctx.fillStyle = 'rgba(221, 111, 95, 0.5)';
-  ellipsePath(ctx, 1, 5, 3.4, 2, -0.2);
-  ctx.fill();
-  ctx.restore();
-  ctx.restore();
   ctx.restore();
 }
 
@@ -1614,7 +1023,19 @@ function findPath(obstacles, grid, startX, startY, targetX, targetY) {
   const goalColumn = clamp(Math.floor(goal.x / CELL_SIZE), 0, grid.columns - 1);
   const goalRow = clamp(Math.floor(goal.y / CELL_SIZE), 0, grid.rows - 1);
   const startIndex = startRow * grid.columns + startColumn;
-  const goalIndex = goalRow * grid.columns + goalColumn;
+  const goalCells = new Set();
+  // A walkable entrance can share a cell whose center sits inside a wall.
+  for (let row = Math.max(0, goalRow - 2); row <= Math.min(grid.rows - 1, goalRow + 2); row += 1) {
+    for (let column = Math.max(0, goalColumn - 2); column <= Math.min(grid.columns - 1, goalColumn + 2); column += 1) {
+      const index = row * grid.columns + column;
+      const x = column * CELL_SIZE + CELL_SIZE / 2;
+      const y = row * CELL_SIZE + CELL_SIZE / 2;
+      if (!grid.blocked[index] && lineIsClear(obstacles, x, y, goal.x, goal.y)) {
+        goalCells.add(index);
+      }
+    }
+  }
+  if (!goalCells.size) return [];
   const total = grid.columns * grid.rows;
   const scores = new Float32Array(total);
   scores.fill(Infinity);
@@ -1634,9 +1055,9 @@ function findPath(obstacles, grid, startX, startY, targetX, targetY) {
   while (open.length) {
     const current = heapPop(open);
 
-    if (current.index === goalIndex) {
+    if (goalCells.has(current.index)) {
       const cells = [];
-      let index = goalIndex;
+      let index = current.index;
 
       while (index !== startIndex && index !== -1) {
         cells.push(index);
@@ -1740,7 +1161,7 @@ function readSavedPosition() {
   return null;
 }
 
-export function createOverworld(canvas, { getAreaLabel, onAreaChange, room } = {}) {
+export function createOverworld(canvas, { getAreaLabel, onAreaChange, onPortalEnter, room } = {}) {
   const { left, top, right, bottom } = roomBounds;
   const scene = room ? { obstacles: [
     { type: 'rect', x: 0, y: 0, width: left, height: WORLD.height },
@@ -1751,8 +1172,9 @@ export function createOverworld(canvas, { getAreaLabel, onAreaChange, room } = {
       type: 'rect', x: x - 58, y: y - 80, width: 116, height: 55,
     })),
   ] } : buildScene();
-  const worldCanvas = room ? paintExhibition(WORLD, room) : paintWorld(scene);
+  let worldCanvas = room ? paintExhibition(WORLD, room) : paintWorld(scene);
   const areas = room ? room.stations : [...overworldAreas, ...homeLandmarks];
+  const portals = room ? [] : createProjectPortals(overworldAreas);
   const grid = createGrid(scene.obstacles);
   const context = canvas.getContext('2d');
   const savedPosition = room ? null : readSavedPosition();
@@ -1781,6 +1203,12 @@ export function createOverworld(canvas, { getAreaLabel, onAreaChange, room } = {
   };
   const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let animationFrame = 0;
+
+  if (!room) {
+    void loadExteriorArt().then((art) => {
+      if (!state.destroyed && Object.values(art).some(Boolean)) worldCanvas = paintWorld(scene, art);
+    });
+  }
 
   function notifyArea() {
     let nextArea = null;
@@ -1944,7 +1372,9 @@ export function createOverworld(canvas, { getAreaLabel, onAreaChange, room } = {
     const minY = room ? Math.min(top + halfHeight, (top + bottom) / 2) : Math.min(halfHeight, WORLD.height / 2);
     const maxY = room ? Math.max(bottom - halfHeight, (top + bottom) / 2) : Math.max(WORLD.height - halfHeight, WORLD.height / 2);
     const targetX = clamp(player.x, minX, maxX);
-    const targetY = clamp(player.y, minY, maxY);
+    const portal = portals.find((entry) => entry.area.id === state.activeAreaId);
+    const portalCameraY = portal ? Math.min(player.y, portal.y + halfHeight - 115) : player.y;
+    const targetY = clamp(portalCameraY, minY, maxY);
     const easing = state.reduced ? 1 : 1 - Math.exp(-delta * 6.2);
     camera.x = lerp(camera.x, targetX, easing);
     camera.y = lerp(camera.y, targetY, easing);
@@ -1968,7 +1398,7 @@ export function createOverworld(canvas, { getAreaLabel, onAreaChange, room } = {
     updateCamera(1);
   }
 
-  function render(time) {
+  function render(time, delta) {
     context.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
     context.clearRect(0, 0, view.width, view.height);
     context.fillStyle = room?.floor[1] ?? '#b5c995';
@@ -1976,10 +1406,12 @@ export function createOverworld(canvas, { getAreaLabel, onAreaChange, room } = {
     context.save();
     context.translate(view.width / 2 - camera.x * view.zoom, view.height / 2 - camera.y * view.zoom);
     context.scale(view.zoom, view.zoom);
+    context.imageSmoothingEnabled = Boolean(room);
     context.drawImage(worldCanvas, 0, 0);
     if (!room) {
       drawAreaAuras(context, time, state.reduced, state.activeAreaId);
       drawAmbient(context, scene, time, state.reduced);
+      drawProjectPortals(context, portals, state.activeAreaId, time, delta, state.reduced);
     }
     drawDestination(context, player, time, state.reduced);
     drawFox(context, player, time, state.reduced);
@@ -2010,9 +1442,9 @@ export function createOverworld(canvas, { getAreaLabel, onAreaChange, room } = {
     const delta = Math.min((time - state.lastTime) / 1000, 0.05);
     state.lastTime = time;
     updateMovement(delta);
-    updateCamera(delta);
     notifyArea();
-    render(time);
+    updateCamera(delta);
+    render(time, delta);
 
     if (time - state.lastSave > 1400) {
       savePosition();
@@ -2079,6 +1511,10 @@ export function createOverworld(canvas, { getAreaLabel, onAreaChange, room } = {
     const screenY = event.clientY - bounds.top;
     const worldX = camera.x + (screenX - view.width / 2) / view.zoom;
     const worldY = camera.y + (screenY - view.height / 2) / view.zoom;
+    if (onPortalEnter && activePortalContains(portals, state.activeAreaId, worldX, worldY)) {
+      onPortalEnter();
+      return;
+    }
     moveTo(worldX, worldY);
     canvas.focus({ preventScroll: true });
   }

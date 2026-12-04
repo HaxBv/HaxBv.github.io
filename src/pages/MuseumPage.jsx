@@ -6,7 +6,8 @@ import { localizeProject } from '../data/projectCopy';
 import { projects } from '../data/projects';
 import { site } from '../data/site';
 import { useLocale } from '../lib/locale';
-import { createOverworld, drawFox } from '../lib/overworldEngine';
+import { createOverworld } from '../lib/overworldEngine';
+import { drawFox } from '../lib/overworldFox';
 import { OverworldDialog, OverworldPage } from './OverworldPage';
 import styles from './MuseumPage.module.css';
 
@@ -18,7 +19,7 @@ const housePages = [
 
 const glanceAfter = 6500;
 const sleepAfter = 19500;
-const foxPosition = { x: 101, y: 88, facingX: 1, walkPhase: 0 };
+const foxPosition = { x: 106, y: 94, facingX: 1, walkPhase: 0 };
 
 function PanelFox() {
   const portraitRef = useRef(null);
@@ -38,7 +39,7 @@ function PanelFox() {
     function draw(time) {
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, canvas.width, canvas.height);
-      context.setTransform(2.15, 0, 0, 2.15, 0, 0);
+      context.setTransform(2, 0, 0, 2, 0, 0);
       drawFox(context, foxPosition, time, motion.matches, pose);
     }
 
@@ -88,7 +89,7 @@ function PanelFox() {
 
   return (
     <div aria-hidden="true" className={styles.readingPortrait}>
-      <canvas height={224} ref={portraitRef} width={320} />
+      <canvas height={224} ref={portraitRef} width={352} />
     </div>
   );
 }

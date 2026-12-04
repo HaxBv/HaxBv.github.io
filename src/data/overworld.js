@@ -64,6 +64,7 @@ export const overworldAreas = [
     icon: 'diamond',
     marker: { x: 1900, y: 804 },
     entrance: { x: 1900, y: 818 },
+    portalLift: 88,
     promptRadius: 178,
   },
   {
