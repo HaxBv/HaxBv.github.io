@@ -203,7 +203,10 @@ export function ProjectSections({ project, exhibitSections }) {
           {project.forms.map((name, index) => (
             <li className={styles.formCard} key={name}>
               <div className={styles.formSlot} aria-hidden="true"><PixelSprite variant={['rune', 'spark', 'cross', 'star'][index]} /></div>
-              <h3>{name}</h3><span>{t('Artwork pending')}</span>
+              <h3>{name}</h3>
+              {project.formDescriptions?.[name]
+                ? <p className={styles.formDescription}>{project.formDescriptions[name]}</p>
+                : <span>{t('Artwork pending')}</span>}
             </li>
           ))}
         </ul>

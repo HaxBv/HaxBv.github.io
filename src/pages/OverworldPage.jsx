@@ -55,14 +55,14 @@ function MouseIcon() {
   );
 }
 
-export function OverworldDialog({ children, className = '', closeLabel, eyebrow, onClose, open, title }) {
+export function OverworldDialog({ children, className = '', closeLabel, companion, eyebrow, onClose, open, title }) {
   const dialogRef = useRef(null);
-  const lastContent = useRef({ children, eyebrow, title });
+  const lastContent = useRef({ children, companion, eyebrow, title });
   const titleId = useId();
 
   useEffect(() => {
-    if (open) lastContent.current = { children, eyebrow, title };
-  }, [children, eyebrow, open, title]);
+    if (open) lastContent.current = { children, companion, eyebrow, title };
+  }, [children, companion, eyebrow, open, title]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -119,6 +119,7 @@ export function OverworldDialog({ children, className = '', closeLabel, eyebrow,
         </header>
         <div className={styles.dialogBody}>{open ? children : lastContent.current.children}</div>
       </div>
+      {open ? companion : lastContent.current.companion}
     </dialog>
   );
 }
@@ -187,10 +188,8 @@ export function OverworldPage({ covered = false }) {
 
       <div className={styles.hud}>
         <div className={styles.topRow}>
-          <div className={styles.titleCard}>
-            <p className={styles.kicker}>{t('Interactive portfolio')}</p>
-            <h1 className={styles.title} id="overworld-title">{t('The Fox Museum')}</h1>
-            <p className={styles.subtitle}>{t('Visit the house or follow the paths to the project worlds.')}</p>
+          <div>
+            <h1 className={styles.srOnly} id="overworld-title">{t('Interactive portfolio')}</h1>
             <p className={styles.location}>
               <span
                 aria-hidden="true"

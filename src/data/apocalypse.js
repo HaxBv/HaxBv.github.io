@@ -5,7 +5,7 @@ const technologies = ['Unity', 'C#', 'Aseprite'];
 export const apocalypse = {
   en: {
     genre: 'Action / Transformation-Based Combat',
-    status: 'Original Beta Discontinued — Reimagining Planned',
+    status: 'Playable beta · Development paused',
     tagline: 'One hero. Many forms. A world worth protecting.',
     intro: 'Inkman found a new home on Earth. When shapeshifters from his own world invade, he must turn his newfound abilities against his own kind without losing sight of who he is.',
     about: {
@@ -32,7 +32,7 @@ export const apocalypse = {
         { title: 'The concept', description: 'The project began with a combat question: what if switching forms expanded your options, but staying transformed came at a cost?' },
         { title: 'Building the core', description: 'Development focused on making transformations part of combat. The characters and their abilities took shape alongside 2D pixel art and level design.' },
         { title: 'Playable beta', description: 'The original beta reached a playable state with functioning characters and abilities. Some animations and sound effects were still unfinished.' },
-        { title: 'Reimagining the project', description: 'The original beta was discontinued. An improved version is planned for the future.' },
+        { title: 'Pausing development', description: 'The beta remains available on itch.io. A new version is planned that combines ideas from Apocalypse Morphosis and Ecos de Tinta.' },
       ],
     },
     contribution: {
@@ -44,14 +44,20 @@ export const apocalypse = {
         { title: 'Sound Design', description: 'Worked on game audio. Some sound effects remained incomplete in the beta.' },
       ],
     },
-    statusNote: 'The original beta is playable and its core mechanics work, but some animations and sound effects were left unfinished. The beta was discontinued, and a reimagined version is planned.',
+    statusNote: 'The beta is playable on itch.io. Development is paused while I plan an improved version that takes the best of Apocalypse Morphosis and Ecos de Tinta.',
     links: [{ label: 'Play Original Beta', href: betaUrl }],
     forms,
+    formDescriptions: {
+      Inkman: 'The base form. Return to Inkman periodically to stay in control.',
+      Maximwolf: 'A form that grows stronger over the course of a fight. The more damage Maximwolf takes, the more power he gains.',
+      Shadow: 'An aggressive form with high damage and mobility. Staying on the move helps Shadow survive fights.',
+      Zero: 'An artillery tank. Zero can power himself up or deal damage to groups of enemies from a distance.',
+    },
     technologies,
   },
   es: {
     genre: 'Acción / Combate con transformaciones',
-    status: 'Beta original cancelada — Nueva versión prevista',
+    status: 'Beta jugable · Desarrollo en pausa',
     tagline: 'Un héroe. Múltiples formas. Un mundo que proteger.',
     intro: 'Inkman encontró un nuevo hogar en la Tierra. Cuando los cambiaformas de su planeta la invaden, debe usar sus nuevos poderes contra los suyos sin olvidar quién es.',
     about: {
@@ -78,7 +84,7 @@ export const apocalypse = {
         { title: 'El concepto', description: 'El proyecto partió de una pregunta: ¿y si cambiar de forma ampliara tus opciones de combate, pero mantener la transformación tuviera un coste?' },
         { title: 'Desarrollo del núcleo jugable', description: 'El desarrollo se centró en integrar las transformaciones en el combate. Los personajes y sus habilidades tomaron forma junto con el pixel art 2D y el diseño de niveles.' },
         { title: 'Beta jugable', description: 'La beta original llegó a un estado jugable, con los personajes y sus habilidades funcionando. Algunas animaciones y algunos efectos de sonido quedaron pendientes.' },
-        { title: 'Una nueva versión', description: 'La beta original se canceló. Está previsto retomar el proyecto con una versión mejorada.' },
+        { title: 'Pausa en el desarrollo', description: 'La beta sigue disponible en itch.io. Está prevista una nueva versión que combine ideas de Apocalypse Morphosis y Ecos de Tinta.' },
       ],
     },
     contribution: {
@@ -90,9 +96,15 @@ export const apocalypse = {
         { title: 'Diseño sonoro', description: 'Trabajé en el audio del juego. Algunos efectos de sonido quedaron incompletos en la beta.' },
       ],
     },
-    statusNote: 'La beta original es jugable y sus mecánicas principales funcionan, aunque quedaron animaciones y efectos de sonido sin terminar. La beta se canceló y está prevista una nueva versión.',
+    statusNote: 'La beta es jugable en itch.io. El desarrollo está en pausa mientras preparo una versión mejorada que reúna lo mejor de Apocalypse Morphosis y Ecos de Tinta.',
     links: [{ label: 'Jugar beta original', href: betaUrl }],
     forms,
+    formDescriptions: {
+      Inkman: 'La forma base. Vuelve a Inkman cada cierto tiempo para conservar el control.',
+      Maximwolf: 'Una forma que se fortalece conforme avanza la pelea. Cuanto más daño recibe Maximwolf, más poder gana.',
+      Shadow: 'Una forma agresiva con mucho daño y movilidad. Mantenerse en movimiento le ayuda a sobrevivir al combate.',
+      Zero: 'Un tanque de artillería. Zero puede potenciarse a sí mismo o infligir daño a grupos de enemigos desde lejos.',
+    },
     technologies,
   },
 };

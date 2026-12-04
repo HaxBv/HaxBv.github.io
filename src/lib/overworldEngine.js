@@ -1279,26 +1279,28 @@ export function drawFox(ctx, player, time, reduced, reading = false) {
   }
 
   ctx.save();
-  ctx.translate(0, -bob);
+  ctx.translate(0, reading ? 6 : -bob);
   ctx.strokeStyle = '#8c452c';
   ctx.lineWidth = 5;
   ctx.lineCap = 'round';
   const frontStep = stride * 4;
   const backStep = stride * -4;
-  ctx.beginPath();
-  ctx.moveTo(-8, -12);
-  ctx.lineTo(-8 + backStep, -1);
-  ctx.moveTo(7, -12);
-  ctx.lineTo(7 + frontStep, -1);
-  ctx.stroke();
-  ctx.strokeStyle = '#d97647';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.moveTo(-13, -12);
-  ctx.lineTo(-13 - backStep * 0.5, -2);
-  ctx.moveTo(12, -13);
-  ctx.lineTo(12 - frontStep * 0.5, -2);
-  ctx.stroke();
+  if (!reading) {
+    ctx.beginPath();
+    ctx.moveTo(-8, -12);
+    ctx.lineTo(-8 + backStep, -1);
+    ctx.moveTo(7, -12);
+    ctx.lineTo(7 + frontStep, -1);
+    ctx.stroke();
+    ctx.strokeStyle = '#d97647';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(-13, -12);
+    ctx.lineTo(-13 - backStep * 0.5, -2);
+    ctx.moveTo(12, -13);
+    ctx.lineTo(12 - frontStep * 0.5, -2);
+    ctx.stroke();
+  }
   ctx.lineCap = 'butt';
 
   const body = ctx.createLinearGradient(-15, -52, 15, -16);
@@ -1307,6 +1309,17 @@ export function drawFox(ctx, player, time, reduced, reading = false) {
   ctx.fillStyle = body;
   ellipsePath(ctx, 0, -29, 19, 23, -0.12);
   ctx.fill();
+  if (reading) {
+    ctx.fillStyle = '#8f452e';
+    ellipsePath(ctx, 10, -7, 12, 4.5, -0.04);
+    ctx.fill();
+    ctx.fillStyle = '#cb7043';
+    ellipsePath(ctx, -10, -13, 15, 12, -0.22);
+    ctx.fill();
+    ctx.fillStyle = '#df8b54';
+    ellipsePath(ctx, 0, -6, 12, 4.7, 0.05);
+    ctx.fill();
+  }
 
   ctx.fillStyle = '#f2d2a4';
   ctx.beginPath();

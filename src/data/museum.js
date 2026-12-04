@@ -22,7 +22,7 @@ export const exhibitionRooms = {
       ['Welcome counter', 'about', 1200, 570],
       ['Shop routine', 'gameplay', 1510, 800],
       ['Display window', 'gallery', 890, 800],
-      ['Project links', 'process contribution status links', 1510, 1000],
+      ['My work & links', 'contribution links', 1510, 1000],
     ],
   },
   cardwars: {
@@ -35,7 +35,7 @@ export const exhibitionRooms = {
       ['Field guide', 'about', 880, 780],
       ['Tactics table', 'gameplay', 1200, 575],
       ['Card archive', 'gallery', 1520, 780],
-      ['Development & links', 'process contribution status links', 1520, 1000],
+      ['My work & links', 'contribution links', 1520, 1000],
     ],
   },
 };

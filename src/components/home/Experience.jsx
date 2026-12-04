@@ -15,13 +15,17 @@ export function Experience() {
             {t(experience.lead)}
           </SectionHeading>
           <div className={styles.copy}>
-            {experience.paragraphs.map((paragraph) => <p key={paragraph}>{t(paragraph)}</p>)}
+            {experience.games.map(({ title, year, description, href }) => (
+              <article key={title}>
+                <h3><a href={href}>{title}</a> · {year}</h3>
+                <p>{t(description)}</p>
+              </article>
+            ))}
           </div>
         </div>
         <p className={styles.highlight}>
-          <strong>{experience.count}</strong>{' '}
-          <span>{t('Game Jam Participations')}</span>{' '}
-          <small>{t('Including {count} International Events', { count: experience.internationalCount })}</small>
+          <strong>{experience.games.length}</strong>{' '}
+          <span>{t('Game Jam Participations')}</span>
         </p>
       </div>
     </section>

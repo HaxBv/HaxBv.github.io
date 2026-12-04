@@ -44,6 +44,7 @@ export const site = {
     ],
   },
   skills: {
+    lead: 'I enjoy learning new things and joining projects that help me grow as an independent programmer.',
     groups: [
       { title: 'Game Engines', items: ['Unity', 'Unreal Engine'] },
       { title: 'Programming', items: ['C#', 'C++'] },
@@ -56,13 +57,23 @@ export const site = {
     ],
   },
   experience: {
-    lead: 'Learning by building, experimenting and collaborating.',
-    paragraphs: [
-      "I've participated in three game jams, including two international events organized by Tecsup. These experiences have given me opportunities to develop game ideas, collaborate with other creators and work within event deadlines.",
-      "I've also worked on both independent and team-based projects, combining gameplay programming, visual design and other development responsibilities.",
+    lead: 'Two games built at game jams.',
+    games: [
+      {
+        title: 'Candy Night',
+        year: 2025,
+        href: 'https://haxbv.itch.io/candy-night',
+        description: 'A Halloween game in which you switch between normal mode and trick mode. Trick mode changes the map and opens new areas. Collect candy around the map to advance to the next level.',
+        roles: ['2D Art', 'Programming'],
+      },
+      {
+        title: 'Ecos de Tinta',
+        year: 2026,
+        href: 'https://haxbv.itch.io/ecos-de-tinta',
+        description: 'A companion project based on Apocalypse Morphosis, with chibi characters and a shift from 2D to 2.5D pixel art. It began as a survival roguelite and became a linear beat ’em up with levels and a final boss.',
+        roles: ['2D Art', 'Programming', 'Level development', 'Visual design'],
+      },
     ],
-    count: 3,
-    internationalCount: 2,
   },
   featured: {
     'apocalypse-morphosis': 'An action game about a shapeshifting ink entity defending Earth from an invasion of its own kind. Switch forms, combine abilities and fight to maintain control.',

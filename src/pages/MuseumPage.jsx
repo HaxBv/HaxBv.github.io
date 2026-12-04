@@ -16,7 +16,7 @@ const housePages = [
   { label: 'Experience', path: '/experience' },
 ];
 
-function ReadingPanel({ children }) {
+function ReadingFox() {
   const portraitRef = useRef(null);
 
   useEffect(() => {
@@ -25,23 +25,19 @@ function ReadingPanel({ children }) {
     context.clearRect(0, 0, 320, 224);
     context.save();
     context.scale(2.15, 2.15);
-    drawFox(context, { x: 54, y: 88, facingX: -1 }, 0, true, true);
+    drawFox(context, { x: 101, y: 88, facingX: 1 }, 0, true, true);
     context.restore();
   }, []);
 
   return (
-    <div className={styles.readingPanel}>
-      <div className={styles.readingContent}>{children}</div>
-      <div aria-hidden="true" className={styles.readingPortrait}>
-        <canvas height={224} ref={portraitRef} width={320} />
-      </div>
+    <div aria-hidden="true" className={styles.readingPortrait}>
+      <canvas height={224} ref={portraitRef} width={320} />
     </div>
   );
 }
 
 function HouseContents({ pathname }) {
   const { t } = useLocale();
-  const info = pathname === '/experience' ? site.experience : site.about;
 
   return (
     <div className={styles.house}>
@@ -53,20 +49,36 @@ function HouseContents({ pathname }) {
         ))}
       </nav>
       {pathname === '/skills' ? (
-        <div className={styles.skills}>
-          {site.skills.groups.map(({ title, note, items }) => (
-            <section key={title}>
-              <h3>{t(title)}</h3>
-              <p>{items.map((item) => t(item)).join(' · ')}</p>
-              {note && <small>{t(note)}</small>}
-            </section>
-          ))}
+        <div className={styles.prose}>
+          <p>{t(site.skills.lead)}</p>
+          <div className={styles.skills}>
+            {site.skills.groups.map(({ title, note, items }) => (
+              <section key={title}>
+                <h3>{t(title)}</h3>
+                <p>{items.map((item) => t(item)).join(' · ')}</p>
+                {note && <small>{t(note)}</small>}
+              </section>
+            ))}
+          </div>
+        </div>
+      ) : pathname === '/experience' ? (
+        <div className={styles.prose}>
+          <h3>{t(site.experience.lead)}</h3>
+          <div className={styles.jams}>
+            {site.experience.games.map(({ title, year, description, roles, href }) => (
+              <article key={title}>
+                <h4><a href={href}>{title}</a> <span>{year}</span></h4>
+                <p>{t(description)}</p>
+                <p className={styles.lead}>{roles.map((role) => t(role)).join(' · ')}</p>
+              </article>
+            ))}
+          </div>
         </div>
       ) : (
         <div className={styles.prose}>
-          <h3>{pathname === '/experience' ? t(info.lead) : site.name}</h3>
-          {pathname !== '/experience' && <p className={styles.lead}>{t(site.role)}</p>}
-          {info.paragraphs.map((paragraph) => <p key={paragraph}>{t(paragraph)}</p>)}
+          <h3>{site.name}</h3>
+          <p className={styles.lead}>{t(site.role)}</p>
+          {site.about.paragraphs.map((paragraph) => <p key={paragraph}>{t(paragraph)}</p>)}
         </div>
       )}
     </div>
@@ -118,8 +130,9 @@ function Courtyard({ pathname }) {
     <>
       <OverworldPage covered={showPanel} />
       <OverworldDialog
-        className={styles.courtyardDialog}
+        className={`${styles.courtyardDialog} ${isMail || isDirectory ? '' : styles.withCompanion}`}
         closeLabel={t('Return to the courtyard')}
+        companion={showPanel && !isMail && !isDirectory ? <ReadingFox /> : null}
         onClose={() => navigate('/', { replace: true })}
         open={showPanel}
         title={t(isMail ? 'Mailbox' : isDirectory ? 'Project worlds' : 'Jeremy’s house')}
@@ -127,7 +140,7 @@ function Courtyard({ pathname }) {
         {showPanel && (isMail || isDirectory ? (
           isMail ? <Mailbox /> : <ProjectDirectory />
         ) : (
-          <ReadingPanel><HouseContents pathname={pathname} /></ReadingPanel>
+          <HouseContents pathname={pathname} />
         ))}
       </OverworldDialog>
     </>
@@ -229,14 +242,15 @@ function Exhibition({ project }) {
         </ul>
       </OverworldDialog>
       <OverworldDialog
-        className={styles.roomDialog}
+        className={`${styles.roomDialog} ${styles.withCompanion}`}
         closeLabel={t('Close')}
         eyebrow={project.title}
         onClose={() => setReading(null)}
+        companion={reading ? <ReadingFox /> : null}
         open={Boolean(reading)}
         title={reading ? t(reading.title) : ''}
       >
-        {reading && <ReadingPanel>
+        {reading && <>
           {reading.id === 'gallery' && artwork.length > 0 && (
             <div className={styles.artwork}>
               {artwork.map(([side, art]) => (
@@ -248,7 +262,7 @@ function Exhibition({ project }) {
             </div>
           )}
           <ProjectSections project={localizedProject} exhibitSections={reading.sections} />
-        </ReadingPanel>}
+        </>}
       </OverworldDialog>
     </section>
   );

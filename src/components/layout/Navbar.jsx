@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { projects } from '../../data/projects';
 import { localizeProject } from '../../data/projectCopy';
-import { navigation } from '../../data/site';
+import { navigation, site } from '../../data/site';
 import { useLocale } from '../../lib/locale';
 import { scrollToSection, scrollToTop } from '../../lib/motion';
 import { PixelSprite } from '../ui/PixelSprite';
@@ -200,13 +200,7 @@ export function Navbar({ project }) {
     <header className={styles.header}>
       <div className={`${styles.inner} container`}>
         <Link className={styles.brand} onClick={handleBrandClick} to="/">
-          <span aria-hidden="true" className={styles.mark}>
-            <PixelSprite variant="star" />
-          </span>
-          <span className={styles.brandText}>
-            <strong>HaxBv</strong>
-            <small>{t('Game Developer')}</small>
-          </span>
+          {site.handle}
         </Link>
 
         <nav aria-label={t('Primary')} className={styles.desktopNav}>
@@ -262,18 +256,14 @@ export function Navbar({ project }) {
           })}
         </nav>
 
-        <div className={styles.context}>
-          {project ? (
+        {project && (
+          <div className={styles.context}>
             <span className={styles.projectChip}>
               <span aria-hidden="true" className={styles.projectDot} />
               <span>{project.title}</span>
             </span>
-          ) : (
-            <span className={styles.contextLabel}>
-              {t('Portfolio')} / {new Date().getFullYear()}
-            </span>
-          )}
-        </div>
+          </div>
+        )}
 
         <div className={styles.controls}>
           <div aria-label={t('Language')} className={styles.language} role="group">
