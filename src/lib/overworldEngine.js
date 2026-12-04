@@ -1225,7 +1225,7 @@ function drawDestination(ctx, player, time, reduced) {
   ctx.restore();
 }
 
-function drawFox(ctx, player, time, reduced) {
+export function drawFox(ctx, player, time, reduced, reading = false) {
   const walking = player.moving;
   const stride = walking && !reduced ? Math.sin(player.walkPhase) : 0;
   const bob = walking && !reduced ? Math.abs(Math.sin(player.walkPhase)) * 1.8 : 0;
@@ -1240,20 +1240,43 @@ function drawFox(ctx, player, time, reduced) {
   ctx.fill();
   ctx.scale(flip, 1);
 
-  ctx.strokeStyle = '#c86236';
-  ctx.lineWidth = 16;
-  ctx.lineCap = 'round';
+  const tail = ctx.createLinearGradient(-83, -41, -9, -22);
+  tail.addColorStop(0, '#dc8a50');
+  tail.addColorStop(0.56, '#df854b');
+  tail.addColorStop(1, '#a94e31');
+  ctx.fillStyle = tail;
   ctx.beginPath();
-  ctx.moveTo(-13, -27);
-  ctx.bezierCurveTo(-34, -30 + tailSway, -42, -53, -28, -57 + tailSway * 0.4);
-  ctx.stroke();
-  ctx.strokeStyle = '#f2d2a4';
-  ctx.lineWidth = 14;
+  ctx.moveTo(-12, -20);
+  ctx.bezierCurveTo(-40, 0, -78, -8 + tailSway, -86, -28 + tailSway);
+  ctx.quadraticCurveTo(-91, -39 + tailSway, -77, -55 + tailSway);
+  ctx.lineTo(-78, -47 + tailSway);
+  ctx.quadraticCurveTo(-67, -52 + tailSway, -57, -49 + tailSway);
+  ctx.lineTo(-62, -44 + tailSway);
+  ctx.bezierCurveTo(-40, -50, -36, -21, -15, -32);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#f7dfbb';
   ctx.beginPath();
-  ctx.moveTo(-34, -52);
-  ctx.quadraticCurveTo(-32, -59, -27, -59 + tailSway * 0.4);
-  ctx.stroke();
-  ctx.lineCap = 'butt';
+  ctx.moveTo(-86, -28 + tailSway);
+  ctx.quadraticCurveTo(-91, -39 + tailSway, -77, -55 + tailSway);
+  ctx.lineTo(-78, -47 + tailSway);
+  ctx.quadraticCurveTo(-68, -51 + tailSway, -59, -49 + tailSway);
+  ctx.lineTo(-68, -38 + tailSway);
+  ctx.lineTo(-59, -37 + tailSway);
+  ctx.lineTo(-66, -31 + tailSway);
+  ctx.lineTo(-55, -21 + tailSway);
+  ctx.lineTo(-64, -22 + tailSway);
+  ctx.lineTo(-59, -15 + tailSway);
+  ctx.quadraticCurveTo(-81, -16 + tailSway, -86, -28 + tailSway);
+  ctx.fill();
+  ctx.strokeStyle = '#a750345e';
+  ctx.lineWidth = 1.4;
+  for (const [x, y] of [[-64, -40], [-53, -41], [-50, -27], [-38, -23]]) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + tailSway * 0.55);
+    ctx.quadraticCurveTo(x + 4, y + 2 + tailSway * 0.55, x + 8, y + 6);
+    ctx.stroke();
+  }
 
   ctx.save();
   ctx.translate(0, -bob);
@@ -1286,7 +1309,19 @@ function drawFox(ctx, player, time, reduced) {
   ctx.fill();
 
   ctx.fillStyle = '#f2d2a4';
-  ellipsePath(ctx, 8, -28, 9, 14, -0.16);
+  ctx.beginPath();
+  ctx.moveTo(5, -42);
+  ctx.quadraticCurveTo(18, -41, 17, -29);
+  ctx.lineTo(20, -31);
+  ctx.lineTo(17, -24);
+  ctx.lineTo(19, -24);
+  ctx.quadraticCurveTo(14, -17, 10, -14);
+  ctx.lineTo(10, -19);
+  ctx.lineTo(6, -15);
+  ctx.lineTo(6, -20);
+  ctx.lineTo(2, -18);
+  ctx.quadraticCurveTo(-1, -32, 5, -42);
+  ctx.closePath();
   ctx.fill();
 
   ctx.strokeStyle = '#795038';
@@ -1302,13 +1337,13 @@ function drawFox(ctx, player, time, reduced) {
   ctx.lineWidth = 1.4;
   ctx.stroke();
 
-  ctx.fillStyle = '#3e7b72';
+  ctx.fillStyle = '#9a2737';
   roundedRect(ctx, -9, -47, 22, 8, 4);
   ctx.fill();
-  ctx.strokeStyle = '#2e625b';
+  ctx.strokeStyle = '#6c2634';
   ctx.lineWidth = 1.2;
   ctx.stroke();
-  ctx.fillStyle = '#4b8b80';
+  ctx.fillStyle = '#c83b46';
   ctx.beginPath();
   ctx.moveTo(-6, -45);
   ctx.quadraticCurveTo(-24, -48 + tailSway * 0.2, -29, -37 + tailSway * 0.2);
@@ -1316,9 +1351,23 @@ function drawFox(ctx, player, time, reduced) {
   ctx.quadraticCurveTo(-18, -43, -4, -41);
   ctx.closePath();
   ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-5, -43);
+  ctx.quadraticCurveTo(6, -46, 17, -42);
+  ctx.lineTo(9, -29);
+  ctx.quadraticCurveTo(1, -31, -5, -43);
+  ctx.fill();
+  ctx.strokeStyle = '#ff9582';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(0, -38);
+  ctx.lineTo(8, -33);
+  ctx.lineTo(13, -39);
+  ctx.stroke();
 
   ctx.save();
   ctx.translate(8, -52 + earTwitch * 0.2);
+  if (reading) ctx.rotate(0.20);
   ctx.fillStyle = '#c86136';
   ctx.beginPath();
   ctx.moveTo(-14, 3);
@@ -1354,23 +1403,72 @@ function drawFox(ctx, player, time, reduced) {
   ctx.arc(8, 0, 17.5, 0, TAU);
   ctx.fill();
 
-  ctx.fillStyle = '#f3d4a7';
-  ellipsePath(ctx, 15, 3, 10, 8, 0.08);
+  ctx.fillStyle = '#f8dfbd';
+  ctx.beginPath();
+  ctx.moveTo(-4, -2);
+  ctx.quadraticCurveTo(7, 1, 21, -2);
+  ctx.quadraticCurveTo(34, 0, 28, 10);
+  ctx.quadraticCurveTo(24, 15, 11, 16);
+  ctx.lineTo(2, 16);
+  ctx.lineTo(4, 13);
+  ctx.lineTo(-5, 13);
+  ctx.lineTo(-2, 9);
+  ctx.lineTo(-9, 8);
+  ctx.lineTo(-5, 5);
+  ctx.lineTo(-10, 3);
+  ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#3c2a2b';
-  ellipsePath(ctx, 22, 0, 3.3, 2.8, 0.2);
+  ellipsePath(ctx, 28, 1, 3.8, 2.8, 0.2);
   ctx.fill();
   ctx.fillStyle = '#2d2124';
-  ellipsePath(ctx, 7, -4, 2.2, 2.8);
+  ellipsePath(ctx, reading ? 9 : 7, -4, 2.2, reading ? 1.35 : 2.8);
   ctx.fill();
   ctx.fillStyle = 'rgba(255, 246, 220, 0.9)';
   ctx.beginPath();
-  ctx.arc(6.4, -5.2, 0.7, 0, TAU);
+  ctx.arc(reading ? 8.4 : 6.4, reading ? -4.3 : -5.2, 0.7, 0, TAU);
   ctx.fill();
   ctx.fillStyle = 'rgba(221, 111, 95, 0.5)';
   ellipsePath(ctx, 1, 5, 3.4, 2, -0.2);
   ctx.fill();
   ctx.restore();
+  if (reading) {
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = '#765343';
+    ctx.beginPath();
+    ctx.moveTo(2, -26);
+    ctx.lineTo(16, -28);
+    ctx.lineTo(24, -24);
+    ctx.lineTo(36, -30);
+    ctx.lineTo(40, -11);
+    ctx.lineTo(25, -4);
+    ctx.lineTo(8, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#fff0cc';
+    ctx.beginPath();
+    ctx.moveTo(3, -28);
+    ctx.quadraticCurveTo(14, -31, 24, -23);
+    ctx.quadraticCurveTo(29, -31, 37, -32);
+    ctx.lineTo(38, -14);
+    ctx.quadraticCurveTo(28, -13, 25, -8);
+    ctx.quadraticCurveTo(16, -14, 7, -12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#b68a69';
+    ctx.lineWidth = 1;
+    for (const offset of [0, 4, 8]) {
+      ctx.beginPath();
+      ctx.moveTo(9, -25 + offset);
+      ctx.quadraticCurveTo(16, -25 + offset, 21, -21 + offset);
+      ctx.moveTo(27, -22 + offset);
+      ctx.quadraticCurveTo(29, -26 + offset, 34, -27 + offset);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#cb6e43';
+    ellipsePath(ctx, 7, -14, 5, 4, -0.18);
+    ctx.fill();
+  }
   ctx.restore();
   ctx.restore();
 }

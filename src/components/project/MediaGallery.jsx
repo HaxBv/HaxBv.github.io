@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useLocale } from '../../lib/locale';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelSprite } from '../ui/PixelSprite';
+import dialogMotion from '../../styles/dialogMotion.module.css';
 import styles from './MediaGallery.module.css';
 
 function MediaPlaceholder({ dialog = false, item }) {
@@ -28,12 +29,12 @@ export function MediaGallery({ project }) {
   const extraId = useId();
   const titleId = useId();
   const [activeIndex, setActiveIndex] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
   const lastTriggerRef = useRef(null);
   const activeItem = activeIndex === null ? null : items[activeIndex];
   const pendingCount = items.filter((item) => !item.src).length;
-  const isOpen = activeIndex !== null;
 
   useEffect(() => {
     if (!isOpen) {
@@ -66,6 +67,7 @@ export function MediaGallery({ project }) {
   function openMedia(event, index) {
     lastTriggerRef.current = event.currentTarget;
     setActiveIndex(index);
+    setIsOpen(true);
   }
 
   function closeMedia() {
@@ -73,7 +75,7 @@ export function MediaGallery({ project }) {
   }
 
   function handleClose() {
-    setActiveIndex(null);
+    setIsOpen(false);
     lastTriggerRef.current?.focus();
   }
 
@@ -169,7 +171,7 @@ export function MediaGallery({ project }) {
 
       <dialog
         aria-labelledby={titleId}
-        className={styles.dialog}
+        className={`${styles.dialog} ${dialogMotion.motion}`}
         onClick={handleDialogClick}
         onClose={handleClose}
         onKeyDown={handleDialogKeyDown}

@@ -1,0 +1,51 @@
+.motion {
+  --dialog-duration: 280ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion[open] {
+    animation: settle var(--dialog-duration) cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .motion[open]::backdrop {
+    animation: dim var(--dialog-duration) ease-out both;
+  }
+
+  @supports (transition-behavior: allow-discrete) and (overlay: auto) {
+    .motion {
+      opacity: 0;
+      transform: translateY(12px) scale(.985);
+      transition: opacity 175ms ease, transform var(--dialog-duration) cubic-bezier(.22, 1, .36, 1),
+        display var(--dialog-duration) allow-discrete, overlay var(--dialog-duration) allow-discrete;
+    }
+
+    .motion[open] {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+
+    .motion::backdrop {
+      opacity: 0;
+      transition: opacity var(--dialog-duration) ease,
+        display var(--dialog-duration) allow-discrete, overlay var(--dialog-duration) allow-discrete;
+    }
+
+    .motion[open]::backdrop { opacity: 1; animation: none; }
+
+    @starting-style {
+      .motion[open] { opacity: 0; transform: translateY(12px) scale(.985); }
+      .motion[open]::backdrop { opacity: 0; }
+    }
+  }
+}
+
+@keyframes settle {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes dim {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

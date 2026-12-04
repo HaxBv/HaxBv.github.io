@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { homeLandmarks, overworldAreas, overworldPaths, overworldWorld, smoothPathD } from '../data/overworld';
 import { useLocale } from '../lib/locale';
 import { createOverworld } from '../lib/overworldEngine';
+import dialogMotion from '../styles/dialogMotion.module.css';
 import styles from './OverworldPage.module.css';
 
 const mapPathData = overworldPaths.map((path) => smoothPathD(path.points));
@@ -56,7 +57,12 @@ function MouseIcon() {
 
 export function OverworldDialog({ children, className = '', closeLabel, eyebrow, onClose, open, title }) {
   const dialogRef = useRef(null);
+  const lastContent = useRef({ children, eyebrow, title });
   const titleId = useId();
+
+  useEffect(() => {
+    if (open) lastContent.current = { children, eyebrow, title };
+  }, [children, eyebrow, open, title]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -91,7 +97,7 @@ export function OverworldDialog({ children, className = '', closeLabel, eyebrow,
   return (
     <dialog
       aria-labelledby={titleId}
-      className={`${styles.dialog} ${className}`}
+      className={`${styles.dialog} ${dialogMotion.motion} ${className}`}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -102,14 +108,16 @@ export function OverworldDialog({ children, className = '', closeLabel, eyebrow,
       <div className={styles.dialogShell}>
         <header className={styles.dialogHeader}>
           <div>
-            {eyebrow && <p className={styles.dialogEyebrow}>{eyebrow}</p>}
-            <h2 className={styles.dialogTitle} id={titleId}>{title}</h2>
+            {(open ? eyebrow : lastContent.current.eyebrow) && <p className={styles.dialogEyebrow}>
+              {open ? eyebrow : lastContent.current.eyebrow}
+            </p>}
+            <h2 className={styles.dialogTitle} id={titleId}>{open ? title : lastContent.current.title}</h2>
           </div>
           <button aria-label={closeLabel} className={styles.dialogClose} onClick={onClose} type="button">
             <span aria-hidden="true">×</span>
           </button>
         </header>
-        <div className={styles.dialogBody}>{children}</div>
+        <div className={styles.dialogBody}>{open ? children : lastContent.current.children}</div>
       </div>
     </dialog>
   );

@@ -6,7 +6,7 @@ import { localizeProject } from '../data/projectCopy';
 import { projects } from '../data/projects';
 import { site } from '../data/site';
 import { useLocale } from '../lib/locale';
-import { createOverworld } from '../lib/overworldEngine';
+import { createOverworld, drawFox } from '../lib/overworldEngine';
 import { OverworldDialog, OverworldPage } from './OverworldPage';
 import styles from './MuseumPage.module.css';
 
@@ -15,6 +15,29 @@ const housePages = [
   { label: 'Skills', path: '/skills' },
   { label: 'Experience', path: '/experience' },
 ];
+
+function ReadingPanel({ children }) {
+  const portraitRef = useRef(null);
+
+  useEffect(() => {
+    const context = portraitRef.current.getContext('2d');
+    if (!context) return;
+    context.clearRect(0, 0, 320, 224);
+    context.save();
+    context.scale(2.15, 2.15);
+    drawFox(context, { x: 54, y: 88, facingX: -1 }, 0, true, true);
+    context.restore();
+  }, []);
+
+  return (
+    <div className={styles.readingPanel}>
+      <div className={styles.readingContent}>{children}</div>
+      <div aria-hidden="true" className={styles.readingPortrait}>
+        <canvas height={224} ref={portraitRef} width={320} />
+      </div>
+    </div>
+  );
+}
 
 function HouseContents({ pathname }) {
   const { t } = useLocale();
@@ -101,7 +124,11 @@ function Courtyard({ pathname }) {
         open={showPanel}
         title={t(isMail ? 'Mailbox' : isDirectory ? 'Project worlds' : 'Jeremy’s house')}
       >
-        {showPanel && (isMail ? <Mailbox /> : isDirectory ? <ProjectDirectory /> : <HouseContents pathname={pathname} />)}
+        {showPanel && (isMail || isDirectory ? (
+          isMail ? <Mailbox /> : <ProjectDirectory />
+        ) : (
+          <ReadingPanel><HouseContents pathname={pathname} /></ReadingPanel>
+        ))}
       </OverworldDialog>
     </>
   );
@@ -209,7 +236,7 @@ function Exhibition({ project }) {
         open={Boolean(reading)}
         title={reading ? t(reading.title) : ''}
       >
-        {reading && <>
+        {reading && <ReadingPanel>
           {reading.id === 'gallery' && artwork.length > 0 && (
             <div className={styles.artwork}>
               {artwork.map(([side, art]) => (
@@ -221,7 +248,7 @@ function Exhibition({ project }) {
             </div>
           )}
           <ProjectSections project={localizedProject} exhibitSections={reading.sections} />
-        </>}
+        </ReadingPanel>}
       </OverworldDialog>
     </section>
   );
