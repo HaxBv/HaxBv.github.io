@@ -9,10 +9,10 @@ export const apocalypse = {
     tagline: 'One hero. Many forms. A world worth protecting.',
     intro: 'Inkman found a new home on Earth. When shapeshifters from his own world invade, he must turn his newfound abilities against his own kind without losing sight of who he is.',
     about: {
-      title: 'A new home, an old enemy',
+      title: 'How far can Inkman go to protect his new home?',
       paragraphs: [
-        'After escaping his home planet, Inkman arrives on Earth and discovers he can take on different forms. His refuge becomes a battleground when an army of shapeshifters from his own world threatens it.',
-        'To defend Earth, Inkman has to lean on powers that can pull him away from his own identity. Returning to his original form is how he keeps hold of it.',
+        'Inkman escaped his home planet and found refuge on Earth. When an army of shapeshifters from that same world follows, the forms he discovered here become his way of fighting back.',
+        'I built the combat around the pull between power and identity. Switching forms gives Inkman another way to handle a fight, but staying transformed too long puts his control at risk. Returning to his base form is part of the rhythm of battle.',
       ],
       facts: [
         { label: 'Genre', value: 'Action / Transformation-Based Combat' },
@@ -20,7 +20,7 @@ export const apocalypse = {
         { label: 'Core tension', value: 'Power versus identity' },
       ],
     },
-    gameplay: { title: 'Change forms. Keep control.' },
+    gameplay: { title: 'The rhythm of changing forms' },
     features: [
       { title: 'Transformations', description: 'Switch forms in real time to use different combat abilities.', tags: [], icon: 'rune', emphasis: true },
       { title: 'Combat & Combos', description: 'Combine attacks and abilities across forms as you adapt to each encounter.', tags: [], icon: 'spark' },
@@ -49,9 +49,9 @@ export const apocalypse = {
     forms,
     formDescriptions: {
       Inkman: 'The base form. Return to Inkman periodically to stay in control.',
-      Maximwolf: 'A form that grows stronger over the course of a fight. The more damage Maximwolf takes, the more power he gains.',
-      Shadow: 'An aggressive form with high damage and mobility. Staying on the move helps Shadow survive fights.',
-      Zero: 'An artillery tank. Zero can power himself up or deal damage to groups of enemies from a distance.',
+      Maximwolf: 'Maximwolf comes into his own as the fight wears on. Every hit he takes makes him more powerful.',
+      Shadow: 'Shadow hits hard and stays alive by staying mobile. He’s the form for pressing the attack.',
+      Zero: 'Zero brings the artillery. Dig in and power him up, or use his range to break up groups of enemies from a distance.',
     },
     technologies,
   },
@@ -61,10 +61,10 @@ export const apocalypse = {
     tagline: 'Un héroe. Múltiples formas. Un mundo que proteger.',
     intro: 'Inkman encontró un nuevo hogar en la Tierra. Cuando los cambiaformas de su planeta la invaden, debe usar sus nuevos poderes contra los suyos sin olvidar quién es.',
     about: {
-      title: 'Un nuevo hogar, un viejo enemigo',
+      title: '¿Hasta dónde llegará Inkman para defender su hogar?',
       paragraphs: [
-        'Tras escapar de su planeta natal, Inkman llega a la Tierra y descubre que puede adoptar distintas formas. Su refugio se convierte en un campo de batalla cuando un ejército de cambiaformas de su propio mundo amenaza el planeta.',
-        'Para defender la Tierra, Inkman debe recurrir a poderes que ponen en riesgo su identidad. Volver a su forma original es la manera de conservarla.',
+        'Inkman escapó de su planeta y encontró refugio en la Tierra. Cuando llega un ejército de cambiaformas de su propio mundo, las formas que descubrió aquí se convierten en su manera de defender ese hogar.',
+        'Quería que el combate jugara con la tensión entre el poder y la identidad. Cambiar de forma abre nuevas opciones, pero mantener la transformación demasiado tiempo pone en riesgo el control. Volver a ser Inkman es parte del ritmo de la pelea.',
       ],
       facts: [
         { label: 'Género', value: 'Acción / Combate con transformaciones' },
@@ -72,7 +72,7 @@ export const apocalypse = {
         { label: 'Conflicto central', value: 'Poder frente a identidad' },
       ],
     },
-    gameplay: { title: 'Cambia de forma sin perder el control' },
+    gameplay: { title: 'El ritmo de las transformaciones' },
     features: [
       { title: 'Transformaciones', description: 'Cambia de forma en tiempo real para acceder a distintas habilidades de combate.', tags: [], icon: 'rune', emphasis: true },
       { title: 'Combate y combos', description: 'Encadena ataques y habilidades de distintas formas para adaptarte a cada enfrentamiento.', tags: [], icon: 'spark' },
@@ -101,9 +101,9 @@ export const apocalypse = {
     forms,
     formDescriptions: {
       Inkman: 'La forma base. Vuelve a Inkman cada cierto tiempo para conservar el control.',
-      Maximwolf: 'Una forma que se fortalece conforme avanza la pelea. Cuanto más daño recibe Maximwolf, más poder gana.',
-      Shadow: 'Una forma agresiva con mucho daño y movilidad. Mantenerse en movimiento le ayuda a sobrevivir al combate.',
-      Zero: 'Un tanque de artillería. Zero puede potenciarse a sí mismo o infligir daño a grupos de enemigos desde lejos.',
+      Maximwolf: 'Maximwolf brilla en las peleas largas. Cada golpe que aguanta lo vuelve más poderoso.',
+      Shadow: 'Shadow golpea fuerte y sobrevive estando en movimiento. Es la forma para mantener la presión sobre el enemigo.',
+      Zero: 'Zero trae la artillería. Puede potenciarse antes de atacar o aprovechar su alcance para dispersar grupos de enemigos desde lejos.',
     },
     technologies,
   },

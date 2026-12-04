@@ -16,17 +16,74 @@ const housePages = [
   { label: 'Experience', path: '/experience' },
 ];
 
-function ReadingFox() {
+const glanceAfter = 6500;
+const sleepAfter = 19500;
+const foxPosition = { x: 101, y: 88, facingX: 1, walkPhase: 0 };
+
+function PanelFox() {
   const portraitRef = useRef(null);
 
   useEffect(() => {
-    const context = portraitRef.current.getContext('2d');
-    if (!context) return;
-    context.clearRect(0, 0, 320, 224);
-    context.save();
-    context.scale(2.15, 2.15);
-    drawFox(context, { x: 101, y: 88, facingX: 1 }, 0, true, true);
-    context.restore();
+    const canvas = portraitRef.current;
+    const context = canvas.getContext('2d');
+    const dialog = canvas.closest('dialog');
+    if (!context || !dialog) return;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pose = { gaze: 1, sleep: 0, blink: false };
+    let lastActivity = performance.now();
+    let lastFrame = lastActivity;
+    let frame = 0;
+
+    function draw(time) {
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.setTransform(2.15, 0, 0, 2.15, 0, 0);
+      drawFox(context, foxPosition, time, motion.matches, pose);
+    }
+
+    function markActivity() {
+      lastActivity = performance.now();
+    }
+
+    function tick(time) {
+      const elapsed = Math.min(time - lastFrame, 50);
+      lastFrame = time;
+      const idle = time - lastActivity;
+      const lookAway = idle >= glanceAfter && idle < sleepAfter && (idle - glanceAfter) % 4600 < 1500;
+      const targetGaze = lookAway ? -.94 : 1;
+      const targetSleep = idle >= sleepAfter ? 1 : 0;
+      pose.gaze += (targetGaze - pose.gaze) * (1 - Math.exp(-elapsed / 125));
+      pose.sleep += (targetSleep - pose.sleep) * (1 - Math.exp(-elapsed / (targetSleep ? 540 : 135)));
+      pose.blink = time % 4300 > 4180;
+      draw(time);
+      frame = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      cancelAnimationFrame(frame);
+      lastFrame = performance.now();
+      markActivity();
+      if (motion.matches) Object.assign(pose, { gaze: 1, sleep: 0, blink: false });
+      draw(lastFrame);
+      if (dialog.open && !document.hidden && !motion.matches) frame = requestAnimationFrame(tick);
+    }
+
+    const observer = new MutationObserver(sync);
+    observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+    const activityEvents = ['pointermove', 'pointerdown', 'wheel', 'keydown', 'scroll'];
+    activityEvents.forEach((event) => dialog.addEventListener(event, markActivity, { capture: true, passive: true }));
+    document.addEventListener('visibilitychange', sync);
+    motion.addEventListener('change', sync);
+    sync();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      activityEvents.forEach((event) => dialog.removeEventListener(event, markActivity, true));
+      document.removeEventListener('visibilitychange', sync);
+      motion.removeEventListener('change', sync);
+    };
   }, []);
 
   return (
@@ -132,7 +189,7 @@ function Courtyard({ pathname }) {
       <OverworldDialog
         className={`${styles.courtyardDialog} ${isMail || isDirectory ? '' : styles.withCompanion}`}
         closeLabel={t('Return to the courtyard')}
-        companion={showPanel && !isMail && !isDirectory ? <ReadingFox /> : null}
+        companion={showPanel && !isMail && !isDirectory ? <PanelFox /> : null}
         onClose={() => navigate('/', { replace: true })}
         open={showPanel}
         title={t(isMail ? 'Mailbox' : isDirectory ? 'Project worlds' : 'Jeremy’s house')}
@@ -256,7 +313,7 @@ function Exhibition({ project }) {
         closeLabel={t('Close')}
         eyebrow={project.title}
         onClose={() => setReading(null)}
-        companion={reading ? <ReadingFox /> : null}
+        companion={reading ? <PanelFox /> : null}
         open={Boolean(reading)}
         title={reading ? t(reading.title) : ''}
       >

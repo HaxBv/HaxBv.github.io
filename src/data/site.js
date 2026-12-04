@@ -38,13 +38,13 @@ export const site = {
   about: {
     lead: 'A lifelong passion for creating characters and worlds.',
     paragraphs: [
-      'Ever since I was a child, drawing has been one of my favorite ways to express ideas. Over the years, I imagined countless characters and stories, and eventually discovered that game development could bring those ideas to life.',
-      "I'm currently studying at Tecsup, where I've been expanding my knowledge of game development, programming and digital art. My projects allow me to combine creativity with technical problem-solving, from designing pixel-art characters to building interactive gameplay systems.",
-      "While pixel art remains one of my strongest interests, I'm also exploring 3D modeling, animation, artificial intelligence and visual effects. My long-term goal is to develop original games with memorable characters, engaging mechanics and compelling stories.",
+      'I started out drawing characters and imagining what kind of stories they might live in. Making games gave me a way to take those ideas off the page and let someone else explore them.',
+      "At Tecsup, I’ve been learning to build both sides of a game: the characters you see and the systems you interact with. I enjoy moving between a pixel-art canvas and the code that makes a mechanic work.",
+      "Pixel art is still where I feel most at home. I’m exploring 3D modeling, animation, AI and visual effects to give the worlds I imagine more room to grow. I want to make original games whose characters and choices stay with you.",
     ],
   },
   skills: {
-    lead: 'I enjoy learning new things and joining projects that help me grow as an independent programmer.',
+    lead: 'I like taking on projects that make me learn something new. Every time I work through a problem I haven’t seen before, I get a little closer to the independent programmer I want to become.',
     groups: [
       { title: 'Game Engines', items: ['Unity', 'Unreal Engine'] },
       { title: 'Programming', items: ['C#', 'C++'] },
@@ -57,20 +57,20 @@ export const site = {
     ],
   },
   experience: {
-    lead: 'Two games built at game jams.',
+    lead: 'What I built at game jams',
     games: [
       {
         title: 'Candy Night',
         year: 2025,
         href: 'https://haxbv.itch.io/candy-night',
-        description: 'A Halloween game in which you switch between normal mode and trick mode. Trick mode changes the map and opens new areas. Collect candy around the map to advance to the next level.',
+        description: 'A Halloween candy hunt where the same map can hide two different routes. Switch from normal to trick mode when your usual path runs out. The map changes, new areas open up, and the candy you find gets you to the next level.',
         roles: ['2D Art', 'Programming'],
       },
       {
         title: 'Ecos de Tinta',
         year: 2026,
         href: 'https://haxbv.itch.io/ecos-de-tinta',
-        description: 'A companion project based on Apocalypse Morphosis, with chibi characters and a shift from 2D to 2.5D pixel art. It began as a survival roguelite and became a linear beat ’em up with levels and a final boss.',
+        description: 'Ecos de Tinta started with an idea from Apocalypse Morphosis and found its own identity along the way. We took the 2D pixel art into 2.5D, gave the characters chibi proportions and turned an early survival roguelite into a beat ’em up with a path through levels to a final boss.',
         roles: ['2D Art', 'Programming', 'Level development', 'Visual design'],
       },
     ],
@@ -81,8 +81,8 @@ export const site = {
     cardwars: 'A pixel-art strategy card game where players summon characters through portals and compete across a tactical battlefield.',
   },
   contact: {
-    heading: "Let's Create Something Together.",
-    body: "I'm interested in internships, junior game development opportunities, freelance projects and collaborations with indie teams. If you're working on a game or have an idea you'd like to discuss, feel free to get in touch.",
+    heading: "Tell me what you’re working on",
+    body: "If you’re making a game and think I could help with programming or art, I’d love to hear what you have in mind. I’m interested in internships, junior game development roles, freelance work and collaborations with indie teams.",
     email: 'jeremymamani832@gmail.com',
     links: [
       { label: 'GitHub', href: 'https://github.com/HaxBv' },
